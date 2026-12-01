@@ -334,7 +334,7 @@ test("E07: identidad BASE y consumidor frontend permanecen compatibles", async (
 
 test("E07: errores reales cumplen error_schema congelado", () => {
   assert.ok(errors.length > 20);
-  const python = path.resolve(__dirname, "../../../../ml/demand/.venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
+  const python = process.env.DEMAND_PYTHON || path.resolve(__dirname, "../../../../ml/demand/.venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
   const contract = path.resolve(__dirname, "../../../../ml/demand/v2/contracts/scenarios.v1.json");
   execFileSync(python, ["-B", "-c", "import json,sys,jsonschema; c=json.load(open(sys.argv[1],encoding='utf8')); v=jsonschema.Draft202012Validator(c['response_policy']['error_schema']); [v.validate(x) for x in json.load(sys.stdin)]", contract],
     { input: JSON.stringify(errors), encoding: "utf8", timeout: 30000 });

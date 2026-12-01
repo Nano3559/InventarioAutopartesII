@@ -83,6 +83,20 @@ test("HTTP → Node → Python → V2 fijado: catálogo, replay y snapshots real
   assert.equal((await exercise("ADMIN", "demand", { productId: 99999, locationId: 5 }, undefined, true)).status, 400);
 });
 
+test("un intérprete configurado inexistente devuelve un error seguro", async () => {
+  const previous = process.env.DEMAND_PYTHON;
+  try {
+    process.env.DEMAND_PYTHON = "repuestopro-python-that-does-not-exist";
+    const { demandQuery } = await import("./predictions.service");
+    await assert.rejects(demandQuery({action:"catalog"}), error => {
+      assert.equal((error as Error).message,"DEMAND_UNAVAILABLE");
+      return true;
+    });
+  } finally {
+    if(previous===undefined)delete process.env.DEMAND_PYTHON;else process.env.DEMAND_PYTHON=previous;
+  }
+});
+
 test("variables, targets y snapshots inválidos se rechazan antes de Python", async () => {
   for (const extra of [{features:{}}, {target_ventas_mes:12}, {model:"V1"}, {role:"ADMIN"}, {targetMonth:null}, {targetMonth:"2026-13"}, {historySnapshotId:"x"}, {targetMonth:"2026-06",historySnapshotId:"../secret"}]) {
     const r = await exercise("ADMIN", "demand", {productId:1,locationId:5,...extra});

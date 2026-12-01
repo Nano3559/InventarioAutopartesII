@@ -53,7 +53,7 @@ jobs:
         run: npm run build
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
-        with: {name: frontend-results, path: .ci-output/, retention-days: 14}
+        with: {name: frontend-results, path: .ci-output/, retention-days: 14, include-hidden-files: true}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with: {name: frontend-dist, path: frontend/dist/, retention-days: 7}
 
@@ -99,7 +99,7 @@ jobs:
         run: python ci/integrity.py check .ci-output/backend-before.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
-        with: {name: backend-results, path: .ci-output/, retention-days: 14}
+        with: {name: backend-results, path: .ci-output/, retention-days: 14, include-hidden-files: true}
 
   python:
     name: Python - contratos e inferencia
@@ -128,12 +128,23 @@ jobs:
       - name: Comparador e integridad de artefactos
         working-directory: ml/demand
         run: python -B -m unittest discover -s experiments/model_4_1_1/comparator/tests -p test_comparator.py -v 2>&1 | tee ../../.ci-output/comparator.log
+      - name: Replay histórico portable sin entrenamiento ni TEST
+        working-directory: ml/demand
+        run: >-
+          python -B -m unittest tests.test_portable_artifact
+          tests.test_v2_inference_2_2.Inference22Tests.test_all_504_validation_predictions_match_training_report
+          tests.test_v2_inference_2_2.Inference22Tests.test_identity_metrics_and_policy_are_frozen
+          tests.test_v2_inference_2_2.Inference22Tests.test_snapshot_and_unknown_entities_reject_before_prediction
+          tests.test_v2_inference_2_2.Inference22Tests.test_nonfinite_and_wrong_shape_fail_closed
+          tests.test_v2_inference_2_2.Inference22Tests.test_policy_clips_without_rounding
+          tests.test_v2_inference_2_2.Inference22Tests.test_stale_contract_and_extra_features_rejected
+          -v 2>&1 | tee ../../.ci-output/legacy-replay.log
       - name: Integridad después de las pruebas
         if: always()
         run: python ci/integrity.py check .ci-output/python-before.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
-        with: {name: python-results, path: .ci-output/, retention-days: 14}
+        with: {name: python-results, path: .ci-output/, retention-days: 14, include-hidden-files: true}
 
   playwright:
     name: Playwright - API y E2E Chromium
@@ -182,6 +193,7 @@ jobs:
         if: always()
         with:
           name: playwright-results
+          include-hidden-files: true
           path: |
             frontend/playwright-report/
             frontend/test-results/
@@ -206,7 +218,7 @@ jobs:
           docker save repuestopro-h4:staging | gzip > .ci-output/backend-image.tar.gz
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
-        with: {name: backend-image, path: .ci-output/backend-image.tar.gz, retention-days: 2}
+        with: {name: backend-image, path: .ci-output/backend-image.tar.gz, retention-days: 2, include-hidden-files: true}
 
   required:
     name: CI obligatoria
@@ -243,4 +255,4 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > .ci-output/staging/commit.txt
           (cd .ci-output/staging && find frontend -type f -print0 | sort -z | xargs -0 sha256sum > frontend-checksums.sha256 && sha256sum backend-image.tar.gz commit.txt frontend-checksums.sha256 > checksums.sha256)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with: {name: staging-package, path: .ci-output/staging/, retention-days: 7}
+        with: {name: staging-package, path: .ci-output/staging/, retention-days: 7, include-hidden-files: true}

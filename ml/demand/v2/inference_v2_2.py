@@ -15,6 +15,7 @@ from .preprocessing_train_v2_2 import AuthorizedPreprocessor22
 from .preprocessing import validate_frame
 from .final_evaluation_v2_2 import read_selection, load_model, BUILD, SELECTION, FINAL
 from .validate_build import cutoff
+from .portable_artifact import load_with_portable_paths
 
 VERSION='v2-inference-2.2-1'
 SELECTION_SHA256='7d9f49856b44703021f57fc83f9d763d5d787c428b3d4dedcddac6955babff23'
@@ -35,7 +36,7 @@ class FrozenDemandInference:
         if self.evaluation['artifact_sha256']!=self.selection['artifact_sha256'] or self.evaluation['selection_sha256']!=SELECTION_SHA256:raise InferenceError('INCOMPATIBLE_ARTIFACT')
         self.catalog=json.loads(verified(self.root/BUILD/'catalog_reference.json',self.selection['input_hashes'][BUILD+'/catalog_reference.json']))
         with patch.object(AuthorizedPreprocessor22,'fit',side_effect=AssertionError('Inference forbids fit')),patch.object(RandomForestRegressor,'fit',side_effect=AssertionError('Inference forbids fit')):
-            self.model=load_model(self.root,self.selection)
+            self.model=load_with_portable_paths(load_model,self.root,self.selection)
         self._features,rows=load_records('VALIDATION',root=self.root)
         self._fields=self.model.named_steps['preprocessing'].to_state()['state']['field_specs']
         self._metadata={}

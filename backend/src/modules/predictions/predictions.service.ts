@@ -1,6 +1,5 @@
 import { execFile } from "node:child_process";
 import path from "node:path";
-import fs from "node:fs";
 
 const root = path.resolve(__dirname, "../../../..");
 const releases: Record<string, {hash: string; selection: string; build: string; policy: string; contract: string}> = {
@@ -46,7 +45,8 @@ export function demandQuery(payload: Record<string, unknown>): Promise<any> {
   if (!Object.prototype.hasOwnProperty.call(releases, process.env.DEMAND_RELEASE ?? "2.2.0")) return Promise.reject(new Error("INCOMPATIBLE_ARTIFACT"));
   const python = process.env.DEMAND_PYTHON || path.join(root, "ml/demand/.venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
   return new Promise((resolve, reject) => {
-    if (!fs.existsSync(python)) return reject(new Error("DEMAND_UNAVAILABLE"));
+    // execFile resolves a command such as "python" through PATH. A filesystem
+    // existence check would incorrectly reject setup-python's CI interpreter.
     const child = execFile(python, ["-B", path.join(root, "ml/demand/admin_prediction_v2.py")],
       { cwd: root, timeout: 25000, maxBuffer: 1024 * 1024, windowsHide: true }, (error, stdout) => {
         if (error) {
