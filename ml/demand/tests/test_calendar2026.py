@@ -3,6 +3,7 @@ import math
 from decimal import Decimal
 import json
 import unittest
+from unittest.mock import patch
 from v2 import calendar2026_runtime as runtime
 from v2.calendar2026 import BUILD, REPORT, verify
 from v2.scenario_data import FEATURES, NUMERIC, frame
@@ -17,6 +18,28 @@ def request():
 
 
 class Calendar2026Tests(unittest.TestCase):
+    def test_registered_product_without_history_is_rejected_before_prediction(self):
+        engine = runtime.engine()
+        release, snapshots, model = engine.release()
+        sid = 'calendar-2026-53-6-november'
+        original = snapshots[sid]
+        payload = request()
+        payload.update({key: original[key] for key in ('productId', 'locationId', 'targetMonth', 'baseSnapshotId')})
+        # Authorised isolated fixture: existing registered product, no sales added.
+        self.assertTrue(any(s['productId'] == original['productId'] for s in runtime.capabilities()['snapshots']))
+        for history in ([], original['history'][:2]):
+            missing = copy.deepcopy(original)
+            missing['history'] = history
+            with patch.object(engine, 'release', return_value=(release, {sid: missing}, model)), patch.object(model, 'predict') as predict:
+                with self.assertRaises(runtime.ScenarioError) as caught:
+                    engine.snapshot_view(sid)
+                self.assertEqual(caught.exception.code, 'INVALID_HISTORY_WINDOW')
+                with self.assertRaises(runtime.ScenarioError) as caught:
+                    engine.preview(payload)
+                self.assertEqual(caught.exception.code, 'INVALID_HISTORY_WINDOW')
+                predict.assert_not_called()
+        self.assertEqual(engine.get_snapshot(sid), original)
+
     def test_november_price_quote_and_quantities_use_frozen_model_and_replenishment(self):
         p=request(); p['replenishment'].update(requested=True,safetyStockUnits=100)
         s=runtime.engine().get_snapshot(p['baseSnapshotId']); b=runtime.engine().state(s)

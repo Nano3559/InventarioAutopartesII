@@ -111,31 +111,68 @@ export function createScenarioPreview(query = scenarioQuery, directory = path.jo
     const hash = (s: string) => createHash("sha256").update(s).digest("hex");
     const key = hash(`${actor}:${payload.clientRequestId}`), input = hash(canonical(payload));
     const file = path.join(directory, key + ".json");
+    const bindingFile = path.join(directory, key + ".request.json");
+    async function binding() {
+      let raw: string;
+      try { raw = await fs.readFile(bindingFile, "utf8"); }
+      catch (e: any) { if (e.code === "ENOENT") return null; throw e; }
+      let saved: any;
+      try { saved = JSON.parse(raw); } catch { throw new Error("MODEL_UNAVAILABLE"); }
+      if (!saved || typeof saved.input !== "string" || !/^[a-f0-9]{64}$/.test(saved.input)) throw new Error("MODEL_UNAVAILABLE");
+      if (saved.input !== input) throw new Error("IDEMPOTENCY_CONFLICT");
+      return saved.input;
+    }
+    async function publish(destination: string, value: unknown) {
+      const temporary = path.join(directory, key + "-" + randomUUID() + ".tmp");
+      await fs.writeFile(temporary, JSON.stringify(value), { flag: "wx" });
+      try { await fs.link(temporary, destination); return true; }
+      catch (e: any) { if (e.code === "EEXIST") return false; throw e; }
+      finally { await fs.unlink(temporary); }
+    }
     async function lookup() {
-      try {
-        const saved = JSON.parse(await fs.readFile(file, "utf8"));
-        if (saved.input !== input) throw new Error("IDEMPOTENCY_CONFLICT");
-        const response = validateScenarioOutput(saved.response, "preview", payload);
+      const knownInput = await binding();
+      let candidate = file;
+      for (let attempt = 0; attempt < 8; attempt++) {
+        let raw: string;
+        try { raw = await fs.readFile(candidate, "utf8"); }
+        catch (e: any) { if (e.code === "ENOENT") return { file: candidate, response: undefined }; throw e; }
+        let saved: any;
+        try { saved = JSON.parse(raw); } catch { /* Keep damaged bytes as evidence. */ }
+        if (typeof saved?.input === "string" && saved.input !== input) throw new Error("IDEMPOTENCY_CONFLICT");
+        if (saved?.input !== input && knownInput !== input) throw new Error("MODEL_UNAVAILABLE");
+        let response: any;
+        try {
+          if (saved?.input !== input) throw new Error("MODEL_UNAVAILABLE");
+          response = validateScenarioOutput(saved.response, "preview", payload);
+        } catch {
+          // Immutable recovery generations avoid deleting a record another process
+          // may be reading or replacing. Only a verified request can be recomputed.
+          candidate = path.join(directory, key + "-recovered-" + hash(path.basename(candidate) + "\0" + raw) + ".json");
+          continue;
+        }
         const revision = saved.runtimeRevision;
         reportProvenance?.({ delivery: "replayed", runtimeRevision: typeof revision === "string" && runtimeRevisionPattern.test(revision) ? revision : null });
-        return response;
+        return { file: candidate, response };
       }
-      catch (e: any) { if (e.code === "ENOENT") return undefined; throw e; }
+      throw new Error("MODEL_UNAVAILABLE");
     }
-    const existing = await lookup(); if (existing !== undefined) return existing;
+    const existing = await lookup(); if (existing.response !== undefined) return existing.response;
     const inFlight = pending.get(key);
-    if (inFlight) { await inFlight; return lookup(); }
+    if (inFlight) { await inFlight; const saved = await lookup(); if (saved.response === undefined) throw new Error("MODEL_UNAVAILABLE"); return saved.response; }
     if (pending.size >= 8) throw new Error("SCENARIO_BUSY");
     const operation = (async () => {
-      let revision: string | null = null;
-      const response = await query("preview", payload, value => { revision = value; });
       await fs.mkdir(directory, { recursive: true });
-      // Exclusive publication handles a second process without overwriting evidence.
-      const temporary = path.join(directory, key + "-" + randomUUID() + ".tmp");
-      await fs.writeFile(temporary, JSON.stringify({ input, response, runtimeRevision: revision }), { flag: "wx" });
-      try { await fs.link(temporary, file); }
-      catch (e: any) { if (e.code === "EEXIST") return lookup(); throw e; }
-      finally { await fs.unlink(temporary); }
+      await publish(bindingFile, { input });
+      await binding();
+      const current = await lookup();
+      if (current.response !== undefined) return current.response;
+      let revision: string | null = null;
+      const response = validateScenarioOutput(await query("preview", payload, value => { revision = value; }), "preview", payload);
+      if (!await publish(current.file, { input, response, runtimeRevision: revision })) {
+        const saved = await lookup();
+        if (saved.response === undefined) throw new Error("MODEL_UNAVAILABLE");
+        return saved.response;
+      }
       reportProvenance?.({ delivery: "computed", runtimeRevision: revision });
       return response;
     })();

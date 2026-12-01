@@ -1,5 +1,11 @@
 # H4. Estado técnico vigente y reproducción
 
+Contenedor H4, cierre del 1 de diciembre de 2026: construir desde la raíz con `docker build -f backend/Dockerfile -t repuestopro-h4:local .`. Incluye Python 3.11 y `requirements-runtime.txt` con versiones fijadas. El script `backend/scripts/h4-container-smoke.cjs` comprueba API e inferencia sin red, sin migraciones y con sesión simulada. El README principal muestra el comando. El caso en memoria de producto registrado sin historial se rechaza antes de inferencia. El comparador experimental incorpora el artefacto C ajustado solo en TRAIN, sin activar otro modelo. La guía oficial enlaza la evidencia JSON. H4-J02 quedó cerrado por la conformidad conjunta comunicada por Ross el 1 de diciembre de 2026, sin fecha exacta del ensayo.
+
+Actualización del 1 de diciembre de 2026: el README general y las tablas vigentes del Plan V2 identifican 4.0.0. La API recupera respuestas sintéticas de caché dañadas solo con identidad comprobada, conserva los bytes originales y publica otra generación bajo `tmp/scenario-preview-cache-v1/`. Las nuevas peticiones guardan también `<clave>.request.json`, sin datos comerciales ni tokens. El caché nunca es fuente de entrenamiento. Si una entrada antigua perdió su identidad, se rechaza su reutilización y se requiere una comparación nueva. El detalle está en la [guía oficial](../../docs/H4/H4_IMPLEMENTACION_MODELO_PREDICTIVO.md).
+
+Revisión técnica del 18 de noviembre de 2026: `npm test` del backend vuelve a ejecutar también la suite HTTP de escenarios. Los JSON demasiado grandes reciben HTTP 413. El comparador local admite CPython estable 3.11.x con las versiones numéricas registradas exactas, sin cambiar los modelos. La [guía oficial](../../docs/H4/H4_IMPLEMENTACION_MODELO_PREDICTIVO.md) registra las pruebas y los pendientes. El modelo administrativo sigue siendo 4.0.0.
+
 ## Entrega a Erika y archivos grandes
 
 La entrega del proyecto debe incluir código backend y frontend, scripts, contratos, catálogo congelado, datasets propios versionados, modelos guardados, reportes, selección, métricas y documentación. El modelo 4.0.0 funciona con su artefacto y snapshots publicados. No necesita descargar los RAW externos para realizar inferencias.

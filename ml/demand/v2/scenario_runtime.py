@@ -83,6 +83,24 @@ def get_snapshot(sid):
     _, snapshots, _ = release()
     check(sid in snapshots, 'SNAPSHOT_MISMATCH')
     s = copy.deepcopy(snapshots[sid])
+    # A registered product is not evidence of three closed sales months.
+    # Reject incomplete snapshots before imputation can invent their lags.
+    year, month = map(int, s['targetMonth'].split('-'))
+    index = year * 12 + month - 1
+    expected = [f'{(index-lag)//12:04d}-{(index-lag)%12+1:02d}' for lag in (3, 2, 1)]
+    history = sorted(s.get('history', []), key=lambda h: h.get('mes', ''))
+    check([h.get('mes') for h in history] == expected, 'INVALID_HISTORY_WINDOW')
+    for feature, observed in zip(('ventas_hace_3_meses', 'ventas_hace_2_meses', 'ventas_mes_anterior'), history):
+        raw = [observed.get(k) for k in ('unidades_por_menor', 'unidades_por_mayor', 'unidades_modalidad_desconocida')]
+        try:
+            parts = [Decimal(str(v)) for v in raw]
+            lag = Decimal(str(s['features'][feature]))
+        except (ArithmeticError, ValueError, TypeError, KeyError):
+            raise ScenarioError('INVALID_HISTORY_WINDOW')
+        # Legacy snapshots serialize integer quantities as strings.
+        check(all(not isinstance(v, bool) for v in raw)
+              and all(v.is_finite() and v >= 0 and v == v.to_integral_value() for v in parts)
+              and lag.is_finite() and lag == sum(parts), 'INVALID_HISTORY_WINDOW')
     return s
 
 

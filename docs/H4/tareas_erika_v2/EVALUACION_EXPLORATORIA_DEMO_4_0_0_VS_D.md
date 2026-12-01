@@ -27,13 +27,13 @@ Las filas tienen familias e identificadores distintos de TRAIN, VALIDATION y TES
 
 | Archivo | SHA256 |
 | --- | --- |
-| [Manifiesto de cohorte](../../ml/demand/experiments/model_4_1_1/evaluation_demo/cohort_manifest.json) | `d83e6958562e6e58090b16300bb1d86469a66a2f598661060424dc8031609b90` |
+| [Manifiesto de cohorte](../../../ml/demand/experiments/model_4_1_1/evaluation_demo/cohort_manifest.json) | `d83e6958562e6e58090b16300bb1d86469a66a2f598661060424dc8031609b90` |
 | Lista canónica de IDs, serializada en el manifiesto | `b7c90b92d7da4579c41059abdead8825d598b75cb16231cdcb12740c71fd3394` |
-| [Entradas sin resultado](../../ml/demand/experiments/model_4_1_1/evaluation_demo/inputs_without_outcomes.json) | `ae181b5b4d8e79ab7fa8200bbfcc7cabe6efc7ed2df0bd3e062022d6945e47f1` |
-| [Emisiones y abstenciones](../../ml/demand/experiments/model_4_1_1/evaluation_demo/predictions.json) | `62aecd939dc573a57c4a4f5d065d2e15d537a09715416d4d32724ec354084d23` |
-| [Métricas, segmentos y cruce observado](../../ml/demand/experiments/model_4_1_1/evaluation_demo/metrics.json) | `02b74dbb3d1e77b6db6ebb5ed73ad65773e2da0fbeabe814fd3a0fda47ffb031` |
+| [Entradas sin resultado](../../../ml/demand/experiments/model_4_1_1/evaluation_demo/inputs_without_outcomes.json) | `ae181b5b4d8e79ab7fa8200bbfcc7cabe6efc7ed2df0bd3e062022d6945e47f1` |
+| [Emisiones y abstenciones](../../../ml/demand/experiments/model_4_1_1/evaluation_demo/predictions.json) | `62aecd939dc573a57c4a4f5d065d2e15d537a09715416d4d32724ec354084d23` |
+| [Métricas, segmentos y cruce observado](../../../ml/demand/experiments/model_4_1_1/evaluation_demo/metrics.json) | `02b74dbb3d1e77b6db6ebb5ed73ad65773e2da0fbeabe814fd3a0fda47ffb031` |
 
-Cada JSON se creó con apertura exclusiva y atributo de solo lectura. Las sucesivas etapas verificaron sus huellas. Las marcas UTC del manifiesto, emisiones y métricas fueron 13:21:27, 13:21:37 y 13:21:46, respectivamente. Lag1 es una regla y carece de artefacto entrenado. Se usó Python 3.11.0, scikit-learn 1.9.1, NumPy 2.4.6, pandas 3.1.0 y joblib 1.6.0. El [ejecutor](../../ml/demand/experiments/model_4_1_1/evaluation_demo/evaluate_demo.py) tiene SHA256 `0b63cdd6848a6bcde723986a1b3ce566dcae2110f1459a2071d2a4f274b19c30`.
+Cada JSON se creó con apertura exclusiva y atributo de solo lectura. Las sucesivas etapas verificaron sus huellas. Las marcas UTC del manifiesto, emisiones y métricas fueron 13:21:27, 13:21:37 y 13:21:46, respectivamente. Lag1 es una regla y carece de artefacto entrenado. Se usó Python 3.11.0, scikit-learn 1.9.1, NumPy 2.4.6, pandas 3.1.0 y joblib 1.6.0. El [ejecutor](../../../ml/demand/experiments/model_4_1_1/evaluation_demo/evaluate_demo.py) tiene SHA256 `0b63cdd6848a6bcde723986a1b3ce566dcae2110f1459a2071d2a4f274b19c30`.
 
 ## 6. Separación temporal y de etiquetas
 

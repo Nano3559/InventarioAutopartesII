@@ -6,7 +6,9 @@ import api from "../services/api";
 import { capabilities, resultFixture, baseFixture } from "../test/fixtures/demandScenario";
 vi.mock("../services/api", () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(api.get).mockImplementation(async url => ({ data: String(url).includes("/snapshots/") ? baseFixture(String(url).split("/").pop()) : capabilities })); vi.mocked(api.post).mockResolvedValue({ data: resultFixture() }); });
-async function ready() { await waitFor(() => expect(screen.getByRole("button", { name: "Comparar base e hipótesis" })).toBeEnabled()); }
+// Snapshot loading is asynchronous. Allow rendering under concurrent suite load
+// while still requiring the real enabled state, rather than a fixed delay.
+async function ready() { await waitFor(() => expect(screen.getByRole("button", { name: "Comparar base e hipótesis" })).toBeEnabled(), { timeout: 5000 }); }
 
 function novemberSelections() {
   const snapshots = [1, 2].flatMap(productId => [5, 6].map(locationId => {

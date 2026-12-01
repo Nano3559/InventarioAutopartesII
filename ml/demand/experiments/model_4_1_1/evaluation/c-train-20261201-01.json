@@ -1,0 +1,59 @@
+{
+  "runId": "c-train-20261201-01",
+  "variant": "C",
+  "status": "EXPERIMENTAL_NOT_ACTIVE",
+  "recordedAt": "2026-12-01T14:19:14.026632+00:00",
+  "partition": "TRAIN",
+  "period": [
+    "2025-02",
+    "2026-04"
+  ],
+  "trainRows": 5040,
+  "featureOrder": [
+    "ventas_mes_anterior",
+    "ventas_hace_2_meses",
+    "ventas_hace_3_meses",
+    "mes_sin",
+    "mes_cos",
+    "proporcion_por_mayor_mes_anterior",
+    "precio_menor_base_corte_bs",
+    "precio_mayor_base_corte_bs",
+    "variacion_precio_menor_plan_ponderada",
+    "variacion_precio_mayor_plan_ponderada",
+    "dias_vigencia_nuevo_precio_plan",
+    "dias_sin_stock_mes_anterior",
+    "stock_vendible_al_corte_unidades",
+    "reservas_posteriores_unidades",
+    "compromisos_por_menor_horizonte_unidades",
+    "compromisos_por_mayor_horizonte_unidades",
+    "entradas_plan_horizonte_unidades",
+    "dias_hasta_primera_entrada_plan",
+    "categoryId",
+    "lag3_mean",
+    "lag3_std",
+    "lag3_zero_fraction"
+  ],
+  "target": "target_ventas_mes",
+  "versions": {
+    "python": "3.11.9",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.4.6",
+    "pandas": "3.1.0",
+    "joblib": "1.6.0"
+  },
+  "historicalEvaluationSha256": "7b0e108076294f8a18798b3e3c7745385a9b7ce24999c1f9b5c4e6bcbd0c1667",
+  "protocolSha256": "0e1caee078f93fa3c7ce1d4b33087dc33953ba39ebf1fb3cb2965b87b0661f59",
+  "featureCodeSha256": "7060446edde8c251ee48d7f259b5024fc17d0aa29319fcce622ed62969972fb6",
+  "trainingCodeSha256": "b8bb254f9ed2b37a28b2b3c149492b7603eb0bdee9dc4bae0f9dcecc0a467f4c",
+  "artifact": {
+    "file": "candidates/c-train-20261201-01/candidate.joblib",
+    "sha256": "56dfb2d4c9552d6ea359173ba117f080f4123e272a2a44fa2d9d58565a7e1205"
+  },
+  "validationScored": false,
+  "testScored": false,
+  "promoted": false,
+  "limitations": [
+    "New final fit of predeclared C, not recovery of a historical artifact.",
+    "No new accuracy claim or model selection. Official 4.0.0 remains active."
+  ]
+}

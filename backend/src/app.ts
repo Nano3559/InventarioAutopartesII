@@ -47,7 +47,7 @@ app.use(cors({
 }));
 const scenarioPath = /^\/api\/predictions\/{1,2}scenarios(?=\/|$)/i;
 const previewPath = /^\/api\/predictions\/{1,2}scenarios\/preview\/?$/i;
-app.use(express.json({ verify(req, _res, buffer) {
+app.use(express.json({ limit: "100kb", verify(req, _res, buffer) {
   // Express 4 can consume one slash at the end of the predictions mount.
   // req.path also removes the query string and handles absolute request targets.
   const request = req as express.Request & { scenarioRawJson?: string };
@@ -56,6 +56,10 @@ app.use(express.json({ verify(req, _res, buffer) {
   }
 } }));
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (err?.type === "entity.too.large" && scenarioPath.test(req.path)) {
+    return res.status(413).json({ contractVersion: SCENARIO_CONTRACT, code: "INVALID_INPUT",
+      message: "La solicitud supera el tamaño máximo permitido (100 KB)", issues: [] });
+  }
   if (err?.type === "entity.parse.failed" && scenarioPath.test(req.path)) {
     return res.status(400).json({ contractVersion: SCENARIO_CONTRACT, code: "INVALID_INPUT",
       message: "JSON inválido en el cuerpo de la petición", issues: [] });

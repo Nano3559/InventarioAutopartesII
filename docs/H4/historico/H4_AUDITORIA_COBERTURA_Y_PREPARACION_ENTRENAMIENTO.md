@@ -14,7 +14,7 @@ Este dictamen distingue la aptitud del archivo actual de la madurez del proceso 
 
 ## Fuentes y método
 
-Se revisaron la [definición de Fase 1](H4_FASE1_ESTRUCTURA_DATASET_Y_RIESGOS.md), el [informe de fallas](H4_FALLAS_Y_ESCENARIOS_DATASET.md), el [generador](../../../ml/demand/generate_synthetic.py), sus [pruebas](../../../ml/demand/test_generate_synthetic.py), la referencia de catálogo y todos los archivos de ml/demand/data/escenarios_v1. Se contrastó el alcance con los campos de Product, Location, Sale, SaleItem, Inventory y Return del schema actual. No se modificó código de aplicación, Prisma ni el generador.
+Se revisaron la [definición de Fase 1](H4_FASE1_ESTRUCTURA_DATASET_Y_RIESGOS.md), el [informe de fallas](H4_FALLAS_Y_ESCENARIOS_DATASET.md), el [generador](../../../ml/demand/generate_synthetic.py), sus [pruebas](../../../ml/demand/tests/test_generate_synthetic.py), la referencia de catálogo y todos los archivos de ml/demand/data/escenarios_v1. Se contrastó el alcance con los campos de Product, Location, Sale, SaleItem, Inventory y Return del schema actual. No se modificó código de aplicación, Prisma ni el generador.
 
 Se leyeron los CSV guardados, no solo las estructuras que devuelve el generador en memoria. Se comprobaron hashes, claves, tipos, fechas, cantidades, cobertura, lags y metadatos. Los meses anteriores se reconstruyeron además con aritmética de calendario independiente de la función que los genera.
 
