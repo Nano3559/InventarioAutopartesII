@@ -1,0 +1,80 @@
+{
+  "review_date": "2026-12-01",
+  "reviewed_remote_commit": "d85cb7d9d032cf0c43f88d24b2a9bca2ae1f9be1",
+  "public_release_approved": false,
+  "decision": "KEEP_PRIVATE_UNTIL_RIGHTS_AND_HISTORICAL_DISCLOSURE_ARE_CLEARED",
+  "scope": {
+    "commits": 169,
+    "unique_blob_versions": 2191,
+    "image_versions_ocr": 58,
+    "actions_run": 46738618970,
+    "actions_artifacts": 7,
+    "actions_logs": 7,
+    "docker_application_files": 5240
+  },
+  "sources": {
+    "m5_walmart": {
+      "academic_use": "VERIFIED_CONDITIONAL",
+      "public_derivative_distribution": "NOT_CLEARED",
+      "evidence": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/rules",
+      "note": "Rules previously copied by Ross and acceptance declared; no additional blanket public redistribution permission established."
+    },
+    "corporacion_favorita": {
+      "academic_use": "VERIFIED_CONDITIONAL",
+      "data_redistribution": "RESTRICTED",
+      "code_sharing": "KAGGLE_COMPETITION_PLATFORM_ONLY_IN_SECTION_8_A",
+      "public_derivative_distribution": "NOT_CLEARED",
+      "evidence": "https://www.kaggle.com/competitions/favorita-grocery-sales-forecasting/rules",
+      "note": "No determination that every aggregate or synthetic output is Competition Data. No blanket public permission inferred."
+    },
+    "vision": {
+      "ultralytics_license_options": [
+        "AGPL-3.0",
+        "Enterprise"
+      ],
+      "enterprise_license_evidenced": false,
+      "complete_compliance_verified": false,
+      "gpiosenka_version_3_license": "Apache 2.0, verified through official dataset metadata",
+      "khaledchawa_version_2_license": "MIT, verified through official dataset metadata",
+      "car_seg_license": "CC BY 4.0, verified at source project",
+      "source_notice": "ia-service/models/THIRD_PARTY_NOTICES.txt",
+      "upstream_license_copy": "ia-service/models/AGPL-3.0-UPSTREAM.txt"
+    }
+  },
+  "privacy": {
+    "historical_demo_credentials_only_local": "DECLARED_BY_ROSS",
+    "historical_contacts_fictitious": "DECLARED_BY_ROSS",
+    "author_emails_publication_consent": "DECLARED_BY_ROSS_FOR_TEAM",
+    "screenshots": "No readable access secrets detected by OCR/targeted visual inspection. Three Neon screenshots retain account and infrastructure identifiers. Originals unchanged.",
+    "live_services_checked": false
+  },
+  "actions": {
+    "download_digests": "ALL_SEVEN_VERIFIED",
+    "staging_checksums": "VERIFIED",
+    "staging_and_docker_image_identical": true,
+    "env_auth_raw_paths_found": false,
+    "operational_secret_patterns_found": false,
+    "limitations": "Heuristic scan. Excludes OS/vendor dependency content in Docker, includes own application. No model deserialization. No remote artifact deletion."
+  },
+  "local_prevention": {
+    "public_ci_tests": "PRESERVED",
+    "public_model_image_export": "DISABLED",
+    "public_staging_package_delivery": "DISABLED",
+    "private_academic_delivery": "PRESERVED",
+    "warning": "Does not hide Git history, change visibility or remove existing artifacts. Local changes must be committed and pushed manually to take effect."
+  },
+  "remaining": [
+    "Clarify external publication scope for Kaggle-based derivatives/code",
+    "Complete upstream license obligations and obtain team agreement for licensing their own code",
+    "Accept or avoid disclosure of historical account/infrastructure identifiers without misrepresenting evidence"
+  ],
+  "mutations_prohibited_and_not_done": [
+    "No commits",
+    "No history rewriting",
+    "No visibility change",
+    "No Neon",
+    "No training",
+    "No repeated TEST",
+    "No new Markdown files"
+  ]
+}

@@ -75,57 +75,19 @@ export const productSeed = [
   { itemCode: "ADI-011", manufacturer: "SMP", name: "Termostato", brand: "Ford", model: "Ranger", year: "2019-2024", detail: "82Â°C con sello", oemCode: "BT4Z-8255-B", factoryCode: "SMP-TER-RNG", price1: 135, price2: 150, wholesalePrice: 100, cost: 55, cat: "Motor" },
 ];
 
-export const suppliersSeed = [
-  { name: "Importaciones Automotrices Bolivia", nit: "1025478963", phone: "+591 4 4567890" },
-  { name: "Distribuidora de Repuestos del Sur", nit: "1254789630", phone: "+591 4 5678901" },
-  { name: "Repuestos Original S.R.L.", nit: "1547896302", phone: "+591 2 6789012" },
-  { name: "Importadora JapÃ³n Parts", nit: "1698745230", phone: "+591 4 7891234" },
-  { name: "Distribuidora Coreana del Norte", nit: "1856478920", phone: "+591 3 4561234" },
-  { name: "Repuestos Premium S.A.", nit: "2014569873", phone: "+591 2 3451234" },
-  { name: "Importadora BrasilAuto", nit: "1425369874", phone: "+591 3 5671234" },
-  { name: "TecnoPartes Internacionales", nit: "1789654123", phone: "+591 4 6781234" },
-];
-
-export const customersSeed = [
-  { name: "Juan PÃ©rez", nit: "4567890", phone: "+591 71234567" },
-  { name: "MarÃ­a LÃ³pez", nit: "6543210", phone: "+591 72345678" },
-  { name: "Taller MecÃ¡nico El Racing", nit: "9876543", phone: "+591 4 7890123" },
-  { name: "Distribuciones Santa Cruz S.A.", nit: "1234567", phone: "+591 3 4567890" },
-  { name: "Transportes BolÃ­var", nit: "7654321", phone: "+591 7 3456789" },
-  { name: "Constructora Los Andes", nit: "3216547", phone: "+591 2 8901234" },
-  { name: "Minera San CristÃ³bal", nit: "5678912", phone: "+591 2 9012345" },
-  { name: "AgrÃ­cola del Valle", nit: "8912345", phone: "+591 4 0123456" },
-  { name: "Flota de Buses Tropical", nit: "4321658", phone: "+591 3 1234567" },
-  { name: "Taller Don Carlos", nit: "6789123", phone: "+591 7 2345678" },
-  { name: "AutoParts Express S.R.L.", nit: "2345678", phone: "+591 4 3456789" },
-  { name: "MecÃ¡nica RÃ¡pida Cochabamba", nit: "9871234", phone: "+591 4 4567891" },
-  { name: "Transporte Pesado Urupiti", nit: "5432167", phone: "+591 7 5678912" },
-  { name: "Garage El MecÃ¡nico", nit: "8765432", phone: "+591 7 6789123" },
-  { name: "Concesionario AutoBol", nit: "1357924", phone: "+591 2 7891234" },
-];
-
-export const importersSeed = [
-  { name: "Importadora El Sol", phone: "+591 4 4561001", email: "contacto@elsol.com", city: "Cochabamba", description: "Especialistas en repuestos Toyota y Lexus" },
-  { name: "Repuestos del Norte", phone: "+591 4 4561002", email: "ventas@repuestosnorte.com", city: "Cochabamba", description: "Repuestos Nissan y Mitsubishi de origen asiÃ¡tico" },
-  { name: "AutoPartes Premium", phone: "+591 4 4561003", email: "info@autopartespremium.com", city: "Santa Cruz", description: "Piezas premium para vehÃ­culos japenses y europeos" },
-  { name: "Importadora Honda Bolivia", phone: "+591 4 4561004", email: "ventas@hondabolivia.com", city: "La Paz", description: "Representante oficial de repuestos Honda" },
-  { name: "Mazda Parts Bolivia", phone: "+591 4 4561005", email: "contacto@mazdaparts.bo", city: "Cochabamba", description: "Repuestos originales y alternativos Mazda" },
-  { name: "Repuestos Dongfeng", phone: "+591 4 4561006", email: "ventas@dongfeng.bo", city: "Santa Cruz", description: "Repuestos para vehÃ­culos chinos: Changan, BYD, Dongfeng" },
-  { name: "Kia Hyundai Service", phone: "+591 4 4561007", email: "servicio@kiahyundai.bo", city: "La Paz", description: "Repuestos originales Kia e Hyundai coreanos" },
-  { name: "Ford Parts Bolivia", phone: "+591 4 4561008", email: "parts@fordbolivia.bo", city: "Cochabamba", description: "Repuestos genuinos Ford Ranger y EcoSport" },
-  { name: "Repuestos BrasilAuto", phone: "+591 3 4561009", email: "ventas@brasilauto.bo", city: "Santa Cruz", description: "Repuestos de origen brasileÃ±o para vehÃ­culos suramericanos" },
-  { name: "European Parts S.A.", phone: "+591 2 4561010", email: "info@europeanparts.bo", city: "La Paz", description: "Repuestos europeos: BMW, Mercedes, Audi, Volkswagen" },
-];
+// Contacts are generated locally with reserved addresses and no real identifiers.
+import { suppliersSeed, customersSeed, importersSeed } from "../src/shared/utils/demoFixtures";
+export { suppliersSeed, customersSeed, importersSeed };
 
 export async function seedData(prisma: PrismaClient) {
   assertDemoDatabase(process.env.DATABASE_URL);
   console.log("=== Sembrando datos completos para dashboard ===");
 
-  const admin = await prisma.user.findUnique({ where: { email: "admin@inventario.com" } });
-  const tienda1 = await prisma.user.findUnique({ where: { email: "tienda1@inventario.com" } });
-  const tienda2 = await prisma.user.findUnique({ where: { email: "tienda2@inventario.com" } });
-  const tienda3 = await prisma.user.findUnique({ where: { email: "tienda3@inventario.com" } });
-  const inventario = await prisma.user.findUnique({ where: { email: "inventario@inventario.com" } });
+  const admin = await prisma.user.findUnique({ where: { email: "admin@demo.example.invalid" } });
+  const tienda1 = await prisma.user.findUnique({ where: { email: "tienda1@demo.example.invalid" } });
+  const tienda2 = await prisma.user.findUnique({ where: { email: "tienda2@demo.example.invalid" } });
+  const tienda3 = await prisma.user.findUnique({ where: { email: "tienda3@demo.example.invalid" } });
+  const inventario = await prisma.user.findUnique({ where: { email: "inventario@demo.example.invalid" } });
 
   if (!admin || !tienda1 || !tienda2 || !tienda3) {
     console.error("Faltan usuarios. Ejecuta el seed principal primero.");

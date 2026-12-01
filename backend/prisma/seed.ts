@@ -1,3 +1,4 @@
+import { readDemoPasswords } from "../src/shared/utils/demoCredentials";
 import { assertDemoDatabase } from "../src/shared/utils/demoSafety";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
@@ -7,6 +8,7 @@ const prisma = new PrismaClient();
 
 async function main() {
   assertDemoDatabase(process.env.DATABASE_URL);
+  const passwords = readDemoPasswords();
   console.log("Sembrando datos iniciales...");
 
   // Roles
@@ -47,13 +49,13 @@ async function main() {
 
   // Ubicaciones: 4 almacenes + 3 tiendas
   const ubicaciones = [
-    { name: "Almacén 1", type: "ALMACEN" as const, address: "Zona Industrial" },
-    { name: "Almacén 2", type: "ALMACEN" as const, address: "Zona Sur" },
-    { name: "Almacén 3", type: "ALMACEN" as const, address: "Zona Norte" },
-    { name: "Almacén 4", type: "ALMACEN" as const, address: "Zona Este" },
-    { name: "Tienda 1", type: "TIENDA" as const, address: "Av. Principal" },
-    { name: "Tienda 2", type: "TIENDA" as const, address: "Av. Ballivián" },
-    { name: "Tienda 3", type: "TIENDA" as const, address: "Av. Blanco Galindo" },
+    { name: "Almacén 1", type: "ALMACEN" as const, address: "Direccion de demostracion" },
+    { name: "Almacén 2", type: "ALMACEN" as const, address: "Direccion de demostracion" },
+    { name: "Almacén 3", type: "ALMACEN" as const, address: "Direccion de demostracion" },
+    { name: "Almacén 4", type: "ALMACEN" as const, address: "Direccion de demostracion" },
+    { name: "Tienda 1", type: "TIENDA" as const, address: "Direccion de demostracion" },
+    { name: "Tienda 2", type: "TIENDA" as const, address: "Direccion de demostracion" },
+    { name: "Tienda 3", type: "TIENDA" as const, address: "Direccion de demostracion" },
   ];
 
   const ubicacionesCreadas = [];
@@ -81,13 +83,13 @@ async function main() {
   console.log("Categorías creadas:", categorias.length);
 
   // Usuario admin
-  const hashedPassword = await bcrypt.hash("admin123", 10);
+  const hashedPassword = await bcrypt.hash(passwords.admin, 10);
   const adminUser = await prisma.user.upsert({
-    where: { email: "admin@inventario.com" },
+    where: { email: "admin@demo.example.invalid" },
     update: {},
     create: {
       name: "Administrador",
-      email: "admin@inventario.com",
+      email: "admin@demo.example.invalid",
       password: hashedPassword,
       roleId: adminRole.id,
       locationId: null,
@@ -97,11 +99,11 @@ async function main() {
   console.log("Usuario admin creado:", adminUser.email);
 
   // Usuarios de tienda
-  const tiendaPassword = await bcrypt.hash("tienda123", 10);
+  const tiendaPassword = await bcrypt.hash(passwords.store, 10);
   const tiendaUsers = [
-    { name: "Vendedor Tienda 1", email: "tienda1@inventario.com", locationId: ubicacionesCreadas[4].id },
-    { name: "Vendedor Tienda 2", email: "tienda2@inventario.com", locationId: ubicacionesCreadas[5].id },
-    { name: "Vendedor Tienda 3", email: "tienda3@inventario.com", locationId: ubicacionesCreadas[6].id },
+    { name: "Vendedor Tienda 1", email: "tienda1@demo.example.invalid", locationId: ubicacionesCreadas[4].id },
+    { name: "Vendedor Tienda 2", email: "tienda2@demo.example.invalid", locationId: ubicacionesCreadas[5].id },
+    { name: "Vendedor Tienda 3", email: "tienda3@demo.example.invalid", locationId: ubicacionesCreadas[6].id },
   ];
 
   for (const tu of tiendaUsers) {
@@ -121,13 +123,13 @@ async function main() {
   console.log("Usuarios de tienda creados:", tiendaUsers.length);
 
   // Usuario de inventario
-  const inventarioPassword = await bcrypt.hash("inventario123", 10);
+  const inventarioPassword = await bcrypt.hash(passwords.inventory, 10);
   await prisma.user.upsert({
-    where: { email: "inventario@inventario.com" },
+    where: { email: "inventario@demo.example.invalid" },
     update: {},
     create: {
       name: "Encargado Inventario",
-      email: "inventario@inventario.com",
+      email: "inventario@demo.example.invalid",
       password: inventarioPassword,
       roleId: inventarioRole.id,
       locationId: ubicacionesCreadas[0].id,
@@ -136,21 +138,21 @@ async function main() {
 
   console.log("Usuario de inventario creado");
 
-  // Usuario de tienda adicional (Fernando) — rol TIENDA con categorías limitadas
-  const vendedorPassword = await bcrypt.hash("vendedor123", 10);
+  // Usuario de tienda adicional (demo adicional) — rol TIENDA con categorías limitadas
+  const vendedorPassword = await bcrypt.hash(passwords.seller, 10);
   await prisma.user.upsert({
-    where: { email: "fernando@inventario.com" },
+    where: { email: "vendedor@demo.example.invalid" },
     update: { roleId: tiendaRole.id, locationId: ubicacionesCreadas[4].id, password: vendedorPassword },
     create: {
-      name: "Fernando Vendedor",
-      email: "fernando@inventario.com",
+      name: "Vendedor demo adicional",
+      email: "vendedor@demo.example.invalid",
       password: vendedorPassword,
       roleId: tiendaRole.id,
       locationId: ubicacionesCreadas[4].id,
     },
   });
 
-  console.log("Usuario TIENDA (Fernando) creado");
+  console.log("Usuario TIENDA (demo adicional) creado");
 
   await seedData(prisma);
 
