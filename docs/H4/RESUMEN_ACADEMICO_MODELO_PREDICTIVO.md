@@ -29,7 +29,7 @@ TEST se evaluó una vez tras fijar el estimador. El MAE de 10.2010 representa un
 
 ## 6. Integración
 
-El panel React y TypeScript consulta una API Express que valida identidad, permisos y contrato. Python ejecuta el pipeline congelado sobre los snapshots. El panel presenta BASE, hipótesis, diferencias, impactos, advertencias, reposición y exportación. La recuperación idempotente conserva la respuesta original y su fecha. Las cabeceras del runtime permiten distinguir una entrega nueva de una recuperada. Cuando una entrada excede el dominio o no existe historia utilizable, el flujo comunica la indisponibilidad o abstención según el caso. Las simulaciones carecen de efectos comerciales. [Ensayo técnico J02B](H4_J02B_CONTINUACION_ACEPTACION.md)
+El panel React y TypeScript consulta una API Express que valida identidad, permisos y contrato. Python ejecuta el pipeline congelado sobre los snapshots. El panel presenta BASE, hipótesis, diferencias, impactos, advertencias, reposición y exportación. La recuperación idempotente conserva la respuesta original y su fecha. Las cabeceras del runtime permiten distinguir una entrega nueva de una recuperada. Cuando una entrada excede el dominio o no existe historia utilizable, el flujo comunica la indisponibilidad o abstención según el caso. Las simulaciones carecen de efectos comerciales. [Ensayo técnico J02B](tareas_erika_v2/H4_J02B_CONTINUACION_ACEPTACION.md)
 
 ## 7. Resultados
 

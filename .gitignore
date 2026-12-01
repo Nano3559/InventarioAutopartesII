@@ -177,3 +177,9 @@ eng.traineddata
 /ml/demand/sources/external_raw/
 /ml/demand/sources/external_curated/
 /ml/demand/tmp/
+
+# CI/Playwright output and disposable test sessions. Never publish auth state.
+/.ci-output/
+/frontend/.playwright/
+/frontend/playwright-report/
+/frontend/test-results/

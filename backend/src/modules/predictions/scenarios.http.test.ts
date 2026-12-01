@@ -13,7 +13,8 @@ import { logger } from "../../shared/utils/logger";
 // Run the real app/parser/router/authentication. Only external verification,
 // session reads and technical-cache storage are replaced; never contact Neon.
 const database = require("../../config/database");
-const originalDatabase = database.default;
+const originalUserLookup = database.default.user.findUnique;
+const originalRevocationLookup = database.default.auditLog.findFirst;
 const cacheRoot = path.resolve(__dirname, "../../../../ml/demand/tmp/scenario-preview-cache-v1");
 const cache = new Map<string, string>();
 const originalRead = fs.readFile.bind(fs);
@@ -73,13 +74,13 @@ function envelope(reply: Reply, status: number, code: string) {
 }
 
 before(async () => {
-  database.default = {
-    user: { findUnique: async () => {
+  // Delegate methods are mutable under both tsx and ts-node. The module's
+  // default export can be a read-only getter and must not be reassigned.
+  database.default.user.findUnique = async () => {
       if (session === "DOWN") throw new Error("SESSION_STORE_INTERNAL_DETAIL");
       return { id: 1, email: "audit@example.invalid", locationId: 6, role: { name: session } };
-    } },
-    auditLog: { findFirst: async () => session === "REVOKED" ? { id: 1 } : null },
   };
+  database.default.auditLog.findFirst = async () => session === "REVOKED" ? { id: 1 } : null;
   mock.method(jwt, "verify", ((token: string) => {
     if (token === "invalid") throw new jwt.JsonWebTokenError("invalid");
     return { userId: 1, iat: Math.floor(Date.now() / 1000) };
@@ -120,7 +121,11 @@ beforeEach(() => { session = "ADMIN"; });
 after(async () => {
   try {
     if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); }
-  } finally { database.default = originalDatabase; mock.restoreAll(); }
+  } finally {
+    database.default.user.findUnique = originalUserLookup;
+    database.default.auditLog.findFirst = originalRevocationLookup;
+    mock.restoreAll();
+  }
 });
 
 test("E07: JSON válido en rutas canónicas, variantes y request-target absoluto", async () => {
@@ -159,6 +164,20 @@ test("E07-02: JSON mal formado conserva mensaje seguro y sobre en todas las vari
   });
   for (const raw of ["null", '"text"']) envelope(await send(routes[0], raw), 400, "INVALID_INPUT");
   envelope(await send(routes[0], "{", "audit-session", true), 400, "INVALID_INPUT");
+});
+
+test("JSON demasiado grande responde 413 seguro sin ejecutar el escenario", async t => {
+  const raw = JSON.stringify({ padding: "á".repeat(60000) });
+  assert.ok(Buffer.byteLength(raw) > 100 * 1024);
+  for (const route of routes) await t.test(route, async () => {
+    const reply = await send(route, raw);
+    envelope(reply, 413, "INVALID_INPUT");
+    assert.equal(reply.body.message, "La solicitud supera el tamaño máximo permitido (100 KB)");
+    assert.ok(!JSON.stringify(reply.body).includes("padding"));
+  });
+  const other = await send("/api/auth/login", raw);
+  assert.equal(other.status, 413);
+  assert.deepEqual(other.body, { message: "La solicitud supera el tamaño máximo permitido" });
 });
 
 test("E07-01: separadores adicionales no permiten omitir el JSON original", async t => {
@@ -241,6 +260,23 @@ test("E07: idempotencia y concurrencia reales conservan timestamp y conflicto", 
   assert.equal(conflict.status, 409); assert.equal(conflict.body.code, "IDEMPOTENCY_CONFLICT");
   assert.deepEqual(conflict.body.issues, [{ field: "clientRequestId", ruleId: "SC18" }]);
   assert.equal(conflict.headers["x-scenario-delivery"], undefined);
+});
+
+test("E07: API recupera caché truncado y conserva conflicto, evidencia y cabeceras", async () => {
+  const { createHash } = await import("node:crypto");
+  const p=payload("e07-cache-recovery");
+  const key=path.join(cacheRoot,createHash("sha256").update("1:"+p.clientRequestId).digest("hex")+".json");
+  const first=await send(routes[0],JSON.stringify(p)); assert.equal(first.status,200);
+  cache.set(key,'{"input":');
+  const recovered=await send(routes[0],JSON.stringify(p)); assert.equal(recovered.status,200);
+  assert.equal(recovered.headers["x-scenario-delivery"],"computed");
+  assert.equal(recovered.headers["x-scenario-runtime-revision"],first.headers["x-scenario-runtime-revision"]);
+  assert.equal(recovered.body.scenario.salesUnits,first.body.scenario.salesUnits);
+  assert.equal(cache.get(key),'{"input":');
+  const replay=await send(routes[1],JSON.stringify(p)); assert.equal(replay.status,200);
+  assert.equal(replay.headers["x-scenario-delivery"],"replayed"); assert.deepEqual(replay.body,recovered.body);
+  const conflict=await send(routes[0],JSON.stringify({...p,productId:999999}));
+  assert.equal(conflict.status,409); assert.equal(conflict.body.code,"IDEMPOTENCY_CONFLICT");
 });
 
 test("M41-08: revisión publicada, recuperada y desconocida sin reescribir evidencia", async () => {

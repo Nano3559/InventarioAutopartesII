@@ -15,7 +15,8 @@
     "test:integration": "tsx --test --test-force-exit --test-concurrency=1 \"src/**/*.itest.ts\"",
     "test:all": "tsx --test \"src/**/*.test.ts\" && tsx --test --test-force-exit --test-concurrency=1 \"src/**/*.itest.ts\"",
     "test:coverage": "node --import tsx --test --experimental-test-coverage \"src/**/*.test.ts\"",
-    "test:watch": "tsx --test --watch \"src/**/*.test.ts\""
+    "test:watch": "tsx --test --watch \"src/**/*.test.ts\"",
+    "ci:prepare": "tsx src/testing/ciPrepare.ts"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"

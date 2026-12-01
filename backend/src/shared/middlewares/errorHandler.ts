@@ -10,6 +10,10 @@ export const errorHandler = (err: any, req: Request, res: Response, _next: NextF
     code: typeof err?.code === "string" && /^[A-Z0-9_]{1,40}$/.test(err.code) ? err.code : "INTERNAL_ERROR",
   });
 
+  if (err?.type === "entity.too.large") {
+    return res.status(413).json({ message: "La solicitud supera el tamaño máximo permitido" });
+  }
+
   if (err.code === "LIMIT_FILE_SIZE") {
     return res.status(400).json({ message: "El archivo excede el tamaño máximo permitido" });
   }
@@ -55,6 +59,7 @@ export const errorHandler = (err: any, req: Request, res: Response, _next: NextF
 };
 
 function statusFor(err: any): number {
+  if (err?.type === "entity.too.large") return 413;
   if (err?.code === "LIMIT_FILE_SIZE" || err?.code === "LIMIT_UNEXPECTED_FILE") return 400;
   if (err?.code === "INVALID_FILE_TYPE") return 400;
   if (err?.name === "SyntaxError" && "body" in err) return 400;

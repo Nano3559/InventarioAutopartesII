@@ -107,6 +107,10 @@ Notas:
 
 ## Archivos que no deben subirse
 
+Para la etapa CI/CD, todos los PR deben ejecutar `.github/workflows/ci.yml`. Antes de integrar en `main`, exigir el check `CI obligatoria` y una aprobación del otro integrante. La protección se activa en Settings de GitHub, no mediante un commit del YAML. La referencia es `.github/branch-protection-main.json`. Conservar restricciones existentes más fuertes. No declarar activada la política sin comprobarla en GitHub. Los commits, pushes y PR siguen siendo manuales.
+
+Los reportes de Playwright se consultan como artefactos del workflow. No añadir `frontend/.playwright/`, `frontend/playwright-report/`, `frontend/test-results/` ni `.ci-output/` al repositorio. Los estados de sesión de prueba no se publican.
+
 * `.env`, `.env.local`, `.env.development`, `.env.production` con valores reales.
 * Claves o secretos (JWT_SECRET real, credenciales de base de datos de producción).
 * Artefactos generados (`node_modules/`, `dist/`, `coverage/`).

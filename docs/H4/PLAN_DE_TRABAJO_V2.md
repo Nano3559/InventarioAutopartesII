@@ -1,5 +1,15 @@
 # Plan de trabajo V2
 
+Etapa adicional solicitada por el docente: integración continua y Playwright. El código de `.github/workflows/ci.yml` comprueba frontend, backend, Python y E2E/API. La entrega continua prepara un paquete de staging después de aprobación del CI, sin despliegue productivo. Las pruebas usan bases temporales y no entrenan ni reabren TEST. Ross y Erika mantienen su reparto funcional y ambos revisan el pipeline. La activación remota requiere que Ross suba los cambios y que una persona administradora configure `CI obligatoria` como check requerido de `main`, según el README. Crear el workflow local no equivale a haberlo ejecutado en GitHub.
+
+La validación local de esta etapa pasó 246 pruebas backend, 183 de integración comercial, 311 frontend, 99 Python, nueve del comparador y 15 Playwright. La imagen Docker se verifica también antes de integrar y forma parte del check obligatorio. Se comprobaron builds, tipos, sintaxis de Actions y conservación de archivos publicados. No se presentan como realizadas una ejecución remota de Actions, la activación administrativa de la protección de rama o una publicación de staging. Los commits y PR siguen a cargo del equipo.
+
+Actualización del 1 de diciembre de 2026: README, referencias locales y tablas de tareas sincronizados con la entrega 4.0.0. Recuperación del caché implementada con identidad comprobada y conservación de evidencia. Los recuentos fechados describen cada revisión, no se suman como pruebas nuevas. H4-J02 queda cerrado por la confirmación de Ross de que ambos integrantes completaron el recorrido y quedaron conformes. La fecha exacta del ensayo no fue indicada. El despliegue productivo no se declara realizado.
+
+Continuación técnica del mismo día: el contenedor incluye Python y el módulo predictivo, con contexto de construcción en la raíz. El caso autorizado en memoria de producto registrado sin historial rechaza entradas incompletas antes de inferencia, sin fabricar ventas. Se conservó la compatibilidad de los snapshots antiguos que serializan cantidades enteras como texto. La variante C se ajustó de nuevo solo con 5.040 filas TRAIN y se guardó aparte como `c-train-20261201-01`. El comparador permite consultar oficial, C y D, sin nuevas métricas ni promoción. Esto no modifica el TEST consumido ni el modelo oficial. La aceptación humana consta por separado en el registro actual de H4-J02B.
+
+Pruebas de la continuación: 245 backend, 99 Python y nueve del comparador aprobadas. Imagen Linux construida y API probada sin red, con sesión simulada y sin arranque de migraciones. Las 168 entradas BASE conservan exactamente los mismos pronósticos y abstenciones entre Windows y Linux. Ver [evidencia de cierre técnico](../../ml/demand/reports/v2/closure/technical-completion-20261201-01/review.json). La aceptación conjunta fue confirmada posteriormente por Ross y quedó registrada en H4-J02B, sin atribuir una nueva observación directa al asistente.
+
 ## Cierre del calendario unificado 4.0.0. 16 de noviembre de 2026
 
 Estado vigente: Ross completó el nuevo dataset, su validación y la presentación del historial hasta octubre de 2026. Se integró el backend necesario para usar el mismo historial al predecir noviembre. Los estados anteriores de 2.2.0 y 3.0.0 que siguen en este documento son históricos, no pendientes activos de esta entrega.
@@ -18,7 +28,7 @@ La [guía oficial](H4_IMPLEMENTACION_MODELO_PREDICTIVO.md) contiene el periodo, 
 
 RepuestoPro. Ampliación de la predicción de ventas y preparación de la reposición. Elaborado el 10 de noviembre de 2026, America/La_Paz.
 
-**Estado vigente: referencia 2.2.0 conservada. Ross entregó el dataset ampliado 3.0.0 y la interfaz por contrato. La comparación real de escenarios sigue pendiente del backend de Erika.** La revisión del audio del anexo 46 corrige el alcance de los cierres anteriores. El anexo 45 registra README, recuperación y dashboard local. Ningún cierre de replay debe interpretarse como cumplimiento de cambios interactivos de precio, cotización, cantidades o logística.
+**Estado histórico anterior al cierre 4.0.0: referencia 2.2.0 conservada. Ross había entregado el dataset ampliado 3.0.0 y la interfaz por contrato. La comparación real de escenarios estaba pendiente del backend de Erika. Ese pendiente quedó sustituido por la integración 4.0.0 indicada al inicio.** La revisión del audio del anexo 46 corrige el alcance de los cierres anteriores. El anexo 45 registra README, recuperación y dashboard local. Ningún cierre de replay debe interpretarse como cumplimiento de cambios interactivos de precio, cotización, cantidades o logística.
 
 Estado histórico del anexo 29: Estado: V2-11 cerrado para la pantalla administrativa de replay académico. Controles de producto, tienda, mes aprobado y horizonte fijo, gráfico y tabla, métricas guardadas, límites y trazabilidad implementados. Pasaron 12 pruebas de interfaz y dos controles con la respuesta real del adaptador, además de tipos y build. Se revisó el componente con fixtures en escritorio y a 390 píxeles. TEST permanece consumido e intacto. Los anexos 29 y 30 explican el cierre y cuándo ampliar el dataset sin sobrescribir 2.1.0.
 
@@ -1793,7 +1803,7 @@ La llegada prevista del nuevo pedido combina fecha de pedido, plazo de proveedor
 
 ### Tareas de Erika: backend y servicio del modelo
 
-La tabla conserva la distribución del alcance ampliado. Sus estados se actualizaron con el cierre técnico del anexo 51. La planificación inicial no se utiliza como evidencia de ejecución.
+Las tablas siguientes describen el alcance vigente de la entrega local 4.0.0. Los anexos anteriores conservan sus fechas, versiones y resultados como evidencia histórica. No representan nuevas ejecuciones. La referencia actual es el dataset `4.0.0/calendar-20261116-01`, modelo `calendar-model-20261116-01`, historial hasta octubre de 2026 y predicción de noviembre de 2026. Los experimentos 4.1.x no están activos. Erika mantiene backend y servicio del modelo. Ross mantiene frontend y dataset. La planificación inicial no se utiliza como evidencia de ejecución.
 
 | ID | Tarea | Entrega y límite | Dependencias |
 | --- | --- | --- | --- |
@@ -1804,25 +1814,25 @@ La tabla conserva la distribución del alcance ampliado. Sus estados se actualiz
 | H4-E05 | Motor de comparación base y escenario | **IMPLEMENTADO.** Misma referencia y artefacto para base e hipótesis. Efectos directos, derivados, de validación o solo reposición explícitos. Sin fit durante consulta. Ver anexo 51. | H4-E02, H4-E03, H4-R03 |
 | H4-E06 | Disponibilidad y reposición explicativa | **IMPLEMENTADO.** Reposición explicativa, compromisos como mínimo, reservas disjuntas, entradas elegibles y comprobación de llegada dentro del horizonte. Sin compras automáticas. Ver anexo 51. | H4-E02, H4-E03 |
 | H4-E07 | Endpoints, snapshots e idempotencia | **IMPLEMENTADO Y PROBADO.** Identidad de snapshot, permisos, concurrencia e idempotencia por actor y petición. Cache atómico en tmp, sin escrituras en Neon. Ver anexo 51. | H4-E01, H4-E05, H4-E06 |
-| H4-E08 | Versiones, recuperación y evaluación final | **COMPLETO en el alcance local.** Artefacto y política fijados antes del TEST nuevo 3.0.0, evaluado una sola vez. 2.2.0 y 2.1.0 conservados. Sin fallback silencioso de escenarios. Ver anexo 51. | H4-E04, autorización posterior de evaluación final |
-| H4-E09 | Pruebas backend e integración técnica | **COMPLETO técnicamente.** 526 pruebas aprobadas entre backend, frontend y suites de escenarios. Ambos builds correctos. Dashboard contrastado con Neon en READ ONLY. Ensayo personal del equipo pendiente. Ver anexo 51. | H4-E07, H4-E08 |
+| H4-E08 | Versiones, recuperación y evaluación final | **IMPLEMENTADO localmente.** Artefacto 4.0.0 y política fijados antes de su evaluación TEST final guardada. Versiones previas conservadas. Recuperación del caché técnico con identidad comprobada, publicación exclusiva y conservación del registro dañado. Si se pierde la identidad de una entrada antigua, se rechaza su reutilización. Sin fallback silencioso ni nueva evaluación TEST. | H4-E04, autorización de evaluación final histórica |
+| H4-E09 | Pruebas backend e integración técnica | **IMPLEMENTADO Y PROBADO en el alcance local.** La corrección del 1 de diciembre pasó 245 pruebas backend, 311 frontend, TypeScript de ambos y build frontend. La continuación de contenedor e historial pasó 245 backend, 99 Python y nueve del comparador. Los recuentos anteriores son históricos, no se suman como nuevas ejecuciones. No se afirma una nueva comprobación de Neon. La conformidad humana comunicada por Ross consta en H4-J02B. | H4-E07, H4-E08 |
 
 ### Tareas de Ross: frontend y dataset
 
-Ross conserva todo el trabajo útil de las versiones previas. La nueva versión se construirá en otra carpeta cuando se autorice. No se reabre desde cero la revisión de licencias ya comprobada ni se incorporará Automotive sin resolver su permiso.
+Ross conserva todo el trabajo útil de las versiones previas. El dataset 4.0.0 ya está construido en su propia carpeta. No se reabre desde cero la revisión de licencias ya comprobada ni se incorporará Automotive sin resolver su permiso.
 
 | ID | Tarea | Entrega y límite | Dependencias |
 | --- | --- | --- | --- |
-| H4-R01 | Diccionario y estructura ampliados | **COMPLETO como contrato de datos.** Diccionario original conservado, selección efectiva de 19 entradas documentada en el contrato de ejecución 3.0.0. Ver anexo 51. | Contrato documental |
+| H4-R01 | Diccionario y estructura ampliados | **COMPLETO como contrato de datos.** Diccionario original conservado. La selección efectiva de 19 entradas de la entrega 4.0.0 está fijada en su release. Las referencias 3.0.0 de los anexos corresponden a la versión anterior. | Contrato documental |
 | H4-R02 | Fuentes y supuestos | **COMPLETO para el alcance sintético académico.** Cuatro referencias autorizadas. Automotive permanece excluido por licencia, sin bloquear ese alcance. Ver anexo 51. | H4-R01 |
 | H4-R03 | Diseño y calibración del generador | **COMPLETO técnicamente.** Mecanismos sintéticos revisados contra las reglas implementadas. No se afirma elasticidad comercial medida ni aceptación personal del equipo. Ver anexo 51. | H4-R02, H4-E02 |
 | H4-R04 | Generador y escenarios versionados | **COMPLETO.** Generador versionado conservado y escenarios normales, adversos, ambiguos e inválidos con respuestas de API probadas. Ver anexo 51. | H4-R03 |
-| H4-R05 | Construcción del dataset nuevo | **COMPLETO.** Dataset 3.0.0, build scenarios-20261115-02, utilizado sin modificarlo. Modelo nuevo separado de 2.2.0. Ver anexo 51. | H4-R04, autorización posterior de construcción |
+| H4-R05 | Construcción del dataset nuevo | **COMPLETO.** Dataset vigente 4.0.0, build calendar-20261116-01, utilizado sin modificarlo. Historial hasta octubre y objetivo noviembre de 2026 sin resultado futuro generado. Dataset 3.0.0 y versiones previas conservados. | H4-R04, autorización histórica de construcción |
 | H4-R06 | Validación y entrega del dataset | **COMPLETO técnicamente.** Validación y entrega aceptadas por el adaptador implementado. Familias emparejadas conservadas, constantes y resultados futuros excluidos. Ver anexo 51. | H4-R05 |
 | H4-R07 | Controles frontend | **COMPLETO local.** Controles conectados a capabilities, snapshot y preview reales. Precios, cantidades, fechas, cotización, costos, pedidos y stock sin escrituras operativas. Ver anexo 51. | Contrato documental, H4-E01 |
 | H4-R08 | Gráficos, tabla y exportación | **COMPLETO local.** Comparación, gráfico, tabla, trazabilidad y exportación con respuestas reales. Datos sintéticos visibles. Ver anexo 51. | H4-R07, H4-E07 |
 | H4-R09 | Vista de reposición | **COMPLETO local.** Vista conectada a la política de reposición. Reservas sin doble conteo, llegadas, mínimos, múltiplos y límites del horizonte comprobados. Ver anexo 51. | H4-R07, H4-E06, H4-E07 |
-| H4-R10 | Pruebas frontend y evidencia | **COMPLETO para el cierre técnico local.** Pruebas, escritorio y celular de 390 px con API/modelo reales y sesión local de prueba. Falta únicamente el ensayo personal del equipo, que no se declara realizado. Ver anexo 51. | H4-R08, H4-R09, H4-E09 |
+| H4-R10 | Pruebas frontend y evidencia | **COMPLETO para el cierre técnico local.** Pruebas y evidencia visual histórica con API/modelo reales. El recorrido personal conjunto fue confirmado por Ross para ambos integrantes el 1 de diciembre de 2026, sin fecha exacta del ensayo. Ver registro de aceptación H4-J02B. No implica validación productiva. | H4-R08, H4-R09, H4-E09 |
 
 El orden será: contrato → diccionario y fuentes → reglas y mecanismos → generador y escenarios → nuevo dataset → validación → experimentos autorizados → modelo fijado → integración real → defensa. Erika puede preparar validadores y proveedor mientras Ross trabaja en diccionario y supuestos. Ross puede diseñar controles con fixtures después del contrato, sin afirmar que ya existe una predicción sensible a las ediciones.
 

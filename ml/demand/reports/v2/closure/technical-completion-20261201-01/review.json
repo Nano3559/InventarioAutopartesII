@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-01",
+  "officialModel": "calendar-model-20261116-01",
+  "officialArtifactSha256": "8d73bbfb769e432461f2a202e37842b47820a76627e46be3e4ba412e64562e1e",
+  "runtimeSha256": "9ad5492d32e2f23f7ff083f9b7f7fb0c657bc32583a69ab14e027952c9b2f67f",
+  "linuxWindowsSnapshotsCompared": 168,
+  "forecastCount": 136,
+  "abstainedCount": 32,
+  "maximumAbsolutePlatformDifference": 0,
+  "protectedFilesChecked": 578,
+  "protectedFilesChanged": [],
+  "tests": {
+    "backend": 245,
+    "python": 99,
+    "comparator": 9
+  },
+  "container": {
+    "build": "PASS",
+    "offlineInference": "PASS",
+    "offlineApiWithMockedSession": "PASS",
+    "rootContext": "REQUIRED",
+    "migrationStartupExecuted": false
+  },
+  "newC": {
+    "partition": "TRAIN",
+    "rows": 5040,
+    "active": false,
+    "manifest": "experiments/model_4_1_1/evaluation/c-train-20261201-01.json"
+  },
+  "registeredWithoutHistory": {
+    "fixture": "IN_MEMORY_EXISTING_REGISTERED_PRODUCT",
+    "emptyAndTwoMonths": "INVALID_HISTORY_WINDOW",
+    "modelCalled": false,
+    "publishedSnapshotsChanged": false
+  },
+  "humanAcceptance": "CLOSED_TEAM_DECLARATION",
+  "neonUsed": false,
+  "testReevaluated": false,
+  "officialModelRetrained": false,
+  "datasetsChanged": false,
+  "rawChanged": false,
+  "gitWritten": false,
+  "humanAcceptanceEvidence": {
+    "recordedOn": "2026-12-01",
+    "reportedBy": "Ross",
+    "declaredFor": [
+      "Ross",
+      "Erika"
+    ],
+    "statement": "Sí, ambos lo completamos y estamos conformes",
+    "walkthroughDate": null,
+    "independentlyObservedByAssistant": false,
+    "teacherAccepted": false
+  }
+}

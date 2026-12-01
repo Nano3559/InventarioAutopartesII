@@ -1,4 +1,10 @@
+# Continuación técnica del 1 de diciembre de 2026
+
+El comparador permite cargar los tres artefactos: oficial 4.0.0, C y D. C se ajustó por primera vez como artefacto final persistido usando únicamente TRAIN, con su configuración predeclarada. Se conserva como `EXPERIMENTAL_NOT_ACTIVE`. La comparación muestra diferencias entre pronósticos, sin medir una nueva precisión ni volver a evaluar TEST. Los resultados y límites descritos a continuación corresponden a la revisión anterior a este ajuste y se conservan como historia.
+
 # Comparación local · Random Forest 4.0.0 y 4.1.1
+
+Actualización de compatibilidad, 18 de noviembre de 2026: el cargador admite CPython estable de la misma familia 3.11 y conserva coincidencia exacta de las dependencias numéricas y joblib. La instalación local 3.11.9 reproduce las 504 emisiones DEMO guardadas de 4.0.0 y D. Esta regresión utiliza entradas sin objetivos y pronósticos sellados. No abre observados, recalcula métricas o modifica los resultados históricos siguientes. Continúan los controles de integridad antes de deserializar.
 
 **GO** para comparar 4.0.0 y D en DEMO. **NO-GO** para una comparación de los tres modelos: la variante C se entrenó por fold durante la investigación y su artefacto no se conservó. El registro de evaluación guarda sus métricas históricas. Estas métricas no se utilizan para fabricar una predicción de C.
 

@@ -69,7 +69,7 @@ La selección 4.0.0 comparó Lag1, LinearRegression y dos bosques. Lag1 copia la
 | Bosque cuadrático | 12.4399 | 19.9870 | 0.6028 |
 | Bosque absoluto | **11.5168** | 20.3483 | 0.5883 |
 
-M41-04 implementó además media móvil, SBA, TSB y estacional ingenuo como métodos offline con historia verificada. La selección oficial solo utilizó Lag1 como baseline. Los experimentos posteriores incorporaron media móvil de tres meses. [Resultados de selección](../../ml/demand/reports/v2/4.0.0/calendar-model-20261116-01/experiments.csv) · [Baselines M41-04](H4_M41_04_BASELINES_OFFLINE.md)
+M41-04 implementó además media móvil, SBA, TSB y estacional ingenuo como métodos offline con historia verificada. La selección oficial solo utilizó Lag1 como baseline. Los experimentos posteriores incorporaron media móvil de tres meses. [Resultados de selección](../../ml/demand/reports/v2/4.0.0/calendar-model-20261116-01/experiments.csv) · [Baselines M41-04](tareas_erika_v2/H4_M41_04_BASELINES_OFFLINE.md)
 
 ## 7. Entrenamiento de Random Forest 4.0.0
 
@@ -105,7 +105,7 @@ El MAE del bosque fue menor que Lag1 en **50 de 56** productos del reporte guard
 4. React valida la respuesta, presenta diferencias, impactos, advertencias y reposición, y exporta un JSON de evidencia. Una hipótesis idempotente devuelve su respuesta guardada. Reutilizar su clave con otro cuerpo devuelve 409. La clave es por actor y petición.
 5. M41-06 preserva las características de BASE ante precios económicamente idénticos y elimina advertencias numéricas residuales cuando el pronóstico publicado es nulo. M41-08 expone `computed` o `replayed` y la revisión del runtime por cabeceras. La exportación conserva fecha original, huella de entrada y procedencia. Si esta falta, se muestra como desconocida.
 
-[Runtime](../../ml/demand/v2/scenario_runtime.py) · [Ruta Express](../../backend/src/modules/predictions/predictions.routes.ts) · [Panel](../../frontend/src/components/DemandScenarioPanel.tsx) · [M41-06](H4_M41_06_CORRECCIONES_RUNTIME.md) · [M41-08](H4_M41_08_TRAZABILIDAD_RESPUESTAS.md)
+[Runtime](../../ml/demand/v2/scenario_runtime.py) · [Ruta Express](../../backend/src/modules/predictions/predictions.routes.ts) · [Panel](../../frontend/src/components/DemandScenarioPanel.tsx) · [M41-06](tareas_erika_v2/H4_M41_06_CORRECCIONES_RUNTIME.md) · [M41-08](tareas_erika_v2/H4_M41_08_TRAZABILIDAD_RESPUESTAS.md)
 
 ## 10. Experimentos 4.1.0
 
@@ -133,11 +133,11 @@ Los prefijos expansivos usaron exclusivamente TRAIN. Se ajustó hasta julio de 2
 
 D mejoró el MAE en dos folds y en 32 de 56 productos. Mejoró en las tres tiendas, con margen mínimo en la ubicación 6 (11.5459 → 11.5412). En referencias con ceros y positivos en la historia, el MAE pasó de 12.6102 a 12.2859. En alta variabilidad empeoró de 18.1194 a 18.1928. El RMSE y la dispersión entre folds aumentaron. La puerta de rango por prefijo dejó dos folds sin cobertura por calendario y cubrió 1.004/1.008 filas del tercero.
 
-La reducción descriptiva de MAE (1.24 %) permitió seleccionar D para conservarlo como candidato experimental. El reajuste final con todo TRAIN carece de evaluación independiente. **C tiene métricas por fold y carece de artefacto persistido.** [Informe 4.1.1](../../ml/demand/experiments/model_4_1_1/reports/COMPARACION_TEMPORAL.md)
+La reducción descriptiva de MAE (1.24 %) permitió seleccionar D para conservarlo como candidato experimental. El reajuste final con todo TRAIN carece de evaluación independiente. En la ejecución histórica, C conservó métricas por fold pero no un artefacto final. El 1 de diciembre se ajustó y guardó por separado la configuración C predeclarada sobre las 5.040 filas TRAIN. No recupera los pesos históricos ni tiene una nueva evaluación de precisión. C y D continúan experimentales. [Informe histórico 4.1.1](../../ml/demand/experiments/model_4_1_1/reports/COMPARACION_TEMPORAL.md)
 
 ## 12. Comparador experimental
 
-El cargador comprueba SHA256, versión, columnas y preprocesamiento de 4.0.0 y D. El adaptador proyecta el mismo snapshot DEMO en las 19 entradas oficiales y agrega los tres resúmenes de rezagos para D. Usa una puerta común de elegibilidad. CLI y Streamlit llaman a la misma función de inferencia. La interfaz exhibe selectores, tarjetas, gráfico, tabla, causas de abstención e identificadores y huellas. C permanece visible como indisponible.
+El cargador comprueba SHA256, versión, columnas y preprocesamiento de 4.0.0, C y D. El adaptador proyecta el mismo snapshot DEMO en las 19 entradas oficiales y agrega los tres resúmenes de rezagos para C y D. Usa una puerta común de elegibilidad. CLI y Streamlit llaman a la misma función de inferencia. La interfaz exhibe selectores, tarjetas, gráfico, tabla, causas de abstención e identificadores y huellas. C está disponible mediante el artefacto `c-train-20261201-01`, verificado antes de cargarlo. La comparación de pronósticos no constituye una nueva selección o evaluación TEST.
 
 En **Tensador de Correa, Tienda 2, noviembre de 2026**, 4.0.0 predice **87.17** y D **80.02** unidades. La diferencia con signo es **−7.15 unidades (−8.20 %)** y la absoluta es 7.15. El snapshot carece de ventas observadas autorizadas para determinar cuál se aproximó más. [Comparador y reproducción](../../ml/demand/experiments/model_4_1_1/comparator/README.md)
 
@@ -153,11 +153,11 @@ En **Tensador de Correa, Tienda 2, noviembre de 2026**, 4.0.0 predice **87.17** 
 
 En esta revisión documental se ejecutaron las siete pruebas del comparador con el nuevo diseño. AppTest comprobó las tarjetas del caso de exposición y el cambio a un snapshot con abstención. Se constató la igualdad de huellas de los 554 archivos del inventario protegido de inicio y la concordancia de los cinco artefactos experimentales con sus registros. Las cifras oficiales de la tabla proceden del reporte guardado.
 
-[Registro histórico de integración](../../ml/demand/reports/v2/4.0.0/calendar-model-20261116-01/integration-review.json) · [J02B y evidencias](H4_J02B_CONTINUACION_ACEPTACION.md)
+[Registro histórico de integración](../../ml/demand/reports/v2/4.0.0/calendar-model-20261116-01/integration-review.json) · [J02B y evidencias](tareas_erika_v2/H4_J02B_CONTINUACION_ACEPTACION.md)
 
 ## 14. Limitaciones
 
-El generador sintético facilita controlar escenarios y no certifica comportamiento comercial. Las ventas pueden quedar censuradas por inventario. La intermitencia observada puede combinar ceros genuinos con quiebres. Los productos con mayor error requieren más evidencia propia. La puerta de rango reduce exposición a entradas nuevas a cambio de abstenciones. Las dos variantes por familia comparten historia y los tres folds de 4.1.1 no proporcionan una réplica externa. La elección entre experimentos sobre datos de desarrollo también introduce riesgo de sobreajuste. M41-03 documenta los requisitos de adquisición y separación temporal de una futura cohorte. [Ficha de cohortes](H4_M41_03_FICHA_COHORTES.md)
+El generador sintético facilita controlar escenarios y no certifica comportamiento comercial. Las ventas pueden quedar censuradas por inventario. La intermitencia observada puede combinar ceros genuinos con quiebres. Los productos con mayor error requieren más evidencia propia. La puerta de rango reduce exposición a entradas nuevas a cambio de abstenciones. Las dos variantes por familia comparten historia y los tres folds de 4.1.1 no proporcionan una réplica externa. La elección entre experimentos sobre datos de desarrollo también introduce riesgo de sobreajuste. M41-03 documenta los requisitos de adquisición y separación temporal de una futura cohorte. [Ficha de cohortes](tareas_erika_v2/H4_M41_03_FICHA_COHORTES.md)
 
 ## 15. Resultados y conclusiones
 
@@ -173,9 +173,9 @@ El generador sintético facilita controlar escenarios y no certifica comportamie
 | Dataset, realizaciones y meses de 4.0.0 | [Manifiesto](../../ml/demand/data/repuestopro_v2/4.0.0/calendar-20261116-01/manifest.json), [split](../../ml/demand/data/repuestopro_v2/4.0.0/calendar-20261116-01/split_manifest.json) | 14.112 filas y cuatro realizaciones | Implementado, verificado por manifiestos |
 | Bosque absoluto seleccionado antes de TEST | [Release](../../ml/demand/reports/v2/4.0.0/calendar-model-20261116-01/release.json), [selección](../../ml/demand/reports/v2/4.0.0/calendar-model-20261116-01/selection.json) | MAE 11.5168 en VALIDATION y hash fijo | Entrenado, seleccionado y congelado |
 | Evaluación oficial y desglose por producto | [TEST](../../ml/demand/reports/v2/4.0.0/calendar-model-20261116-01/test-evaluation.json), [intento único](../../ml/demand/reports/v2/4.0.0/calendar-model-20261116-01/final-test-attempt.json) | MAE 10.2010, RMSE 18.4046, R² 0.6201 | Evaluado históricamente una vez; verificado por lectura |
-| API, trazabilidad y panel | [J02B](H4_J02B_CONTINUACION_ACEPTACION.md), [M41-08](H4_M41_08_TRAZABILIDAD_RESPUESTAS.md) | HTTP real, exportaciones, roles y caché | Integrado y validado técnicamente en local |
-| Aceptación del equipo | [Checklist J02B](H4_J02B_CONTINUACION_ACEPTACION.md) | Conformidad personal sin registro | Pendiente |
+| API, trazabilidad y panel | [J02B](tareas_erika_v2/H4_J02B_CONTINUACION_ACEPTACION.md), [M41-08](tareas_erika_v2/H4_M41_08_TRAZABILIDAD_RESPUESTAS.md) | HTTP real, exportaciones, roles y caché | Integrado y validado técnicamente en local |
+| Aceptación del equipo | [Checklist J02B](tareas_erika_v2/H4_J02B_CONTINUACION_ACEPTACION.md) | Conformidad personal sin registro | Pendiente |
 | Comparación 4.1.0 | [Resultados](../../ml/demand/experiments/model_4_1_0/evaluation/exploratorio-01.json) | VALIDATION pareada en 1.008 filas | Experimental, evaluado sobre desarrollo |
 | Comparación 4.1.1 | [Resultados](../../ml/demand/experiments/model_4_1_1/evaluation/temporal-01.json) | Tres folds TRAIN, D persistido | Experimental, sin activación |
 | Ejemplo DEMO | [Informe del comparador](../../ml/demand/experiments/model_4_1_1/comparator/reports/COMPARACION_LOCAL.md) | 87.17 frente a 80.02; observado ausente | Inferencia verificable; exactitud del caso no verificable |
-| Confianza del 95 % y nueva generalización | [Ficha de cohortes](H4_M41_03_FICHA_COHORTES.md) | Requiere datos nuevos y calibración temporal | Sin evidencia suficiente |
+| Confianza del 95 % y nueva generalización | [Ficha de cohortes](tareas_erika_v2/H4_M41_03_FICHA_COHORTES.md) | Requiere datos nuevos y calibración temporal | Sin evidencia suficiente |

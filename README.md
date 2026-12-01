@@ -4,7 +4,21 @@ Sistema web para la gestión de inventario, ventas y repuestos automotrices. El 
 
 ## Modelo predictivo H4
 
-La guía oficial es [H4_IMPLEMENTACION_MODELO_PREDICTIVO.md](docs/H4/H4_IMPLEMENTACION_MODELO_PREDICTIVO.md). Define el experimento académico, el dataset existente y la separación entre H4 e integración comercial H5. No hay un modelo predictivo entrenado.
+La guía oficial es [H4_IMPLEMENTACION_MODELO_PREDICTIVO.md](docs/H4/H4_IMPLEMENTACION_MODELO_PREDICTIVO.md). La entrega local vigente utiliza el dataset sintético académico **4.0.0**, build `calendar-20261116-01`, con el modelo Random Forest `calendar-model-20261116-01` y la política `SCENARIO_NONNEGATIVE_1`. Las versiones anteriores se conservan. Las alternativas 4.1.x siguen siendo experimentales, sin sustituir al modelo oficial.
+
+En `/panel/prediccion`, **Explorar ventas** muestra el historial publicado hasta octubre de 2026. **Predecir y comparar** utiliza agosto, septiembre y octubre para estimar noviembre de 2026, con cambios hipotéticos de precios, cantidades, cotización, costos, stock, pedidos y entregas. La cotización y los costos no implican por sí solos un efecto directo sobre ventas. La reposición es una estimación mensual, sin compras automáticas. El sistema se abstiene cuando las entradas no permiten una predicción válida.
+
+La selección se realizó con TRAIN y VALIDATION. La evaluación TEST final está guardada y no debe repetirse para arrancar la demo. No existen ventas observadas de noviembre en esta entrega. El paso del tiempo no actualiza automáticamente el dataset ni el horizonte. La historia sintética no certifica resultados comerciales reales.
+
+Para instalar las dependencias Python y comprobar los artefactos, consultar el [README técnico de demanda](ml/demand/README.md). El backend necesita acceso a ese runtime mediante `DEMAND_PYTHON` o el entorno local indicado allí. El contenedor ahora incorpora Node, Python 3.11, dependencias fijadas, código y artefactos predictivos. Se construye desde la raíz del repositorio con `docker build -f backend/Dockerfile -t repuestopro-h4:local .`. Las fuentes externas, secretos y temporales quedan fuera del contexto. La construcción y las pruebas locales no equivalen a desplegar en producción.
+
+En Railway debe usarse la raíz del repositorio como contexto y `backend/Dockerfile` como Dockerfile. El proceso conserva la política existente de ejecutar `prisma migrate deploy` al arrancar normalmente. No ejecutar ese arranque contra una base sin autorizar el despliegue. Las pruebas del contenedor omiten ese comando y usan red deshabilitada. La aceptación conjunta de Erika y Ross quedó registrada en H4-J02B mediante la confirmación comunicada por Ross el 1 de diciembre de 2026. No equivale a un despliegue productivo.
+
+Prueba local reproducible desde PowerShell, sin base de datos ni migraciones, después de construir la imagen:
+
+```powershell
+Get-Content -Raw backend/scripts/h4-container-smoke.cjs | docker run --rm -i --network none --read-only --tmpfs /app/ml/demand/tmp:uid=10001,gid=10001,mode=0700 --entrypoint node repuestopro-h4:local -
+```
 
 ## Características
 
@@ -575,6 +589,58 @@ Consideraciones generales del proyecto:
 * las rutas privadas requieren autenticación y autorización según rol;
 * los uploads deben validarse antes de ser procesados;
 * las funcionalidades públicas no deben exponer información interna del inventario.
+
+## Integración continua, Playwright y entrega a staging
+
+El workflow [RepuestoPro CI](.github/workflows/ci.yml) se activa con cada Pull Request, con pushes a `main` o manualmente desde Actions. Ejecuta cinco comprobaciones independientes: frontend, backend, Python, Playwright e imagen Docker. El check **CI obligatoria** exige que las cinco terminen correctamente. Un fallo, una cancelación o un componente omitido impiden que ese check apruebe. Las acciones están fijadas a commits oficiales y el token del workflow solo tiene lectura del repositorio. No se usan secretos productivos ni `pull_request_target`.
+
+Frontend instala con `npm ci`, comprueba TypeScript, ejecuta Vitest y compila. Backend genera el cliente Prisma, aplica las migraciones existentes únicamente a PostgreSQL temporal, compila y ejecuta pruebas unitarias e integración comercial. Python comprueba los contratos, escenarios, preprocesamiento, inferencia e integridad del modelo oficial y del comparador. **No se entrena ni se vuelve a evaluar TEST en CI.** Los archivos publicados se comparan por hash antes y después de las pruebas.
+
+Playwright usa Chromium contra el frontend compilado, la API Express real, PostgreSQL temporal y el runtime Python fijado. El login usa cuentas ficticias creadas en la base de CI. Se prueban permisos ADMIN/TIENDA/INVENTARIO, códigos HTTP, historial, producto y tienda, recarga, gráficos, predicción, escenarios, validaciones, abstención, reposición y exportación. Una segunda API con intérprete inexistente comprueba el error real de indisponibilidad. Un caso de interfaz redirige solo esa solicitud hacia la API de fallo. No se simulan las predicciones válidas.
+
+Los reportes JUnit y HTML, logs y evidencia de fallos quedan como artefactos de Actions durante 14 días. Playwright conserva captura, video y traza cuando una prueba falla. Los estados de sesión de `.playwright/.auth/` no se suben ni se incluyen en los artefactos. Las credenciales presentes en el arnés son exclusivamente fixtures de la base temporal, nunca cuentas del negocio.
+
+Verificación local del 1 de diciembre de 2026: 246 pruebas unitarias/HTTP backend, 183 de integración comercial, 311 frontend, 99 Python, nueve del comparador y 15 Playwright aprobadas. La prueba del check obligatorio comprueba rechazo de fallos, cancelaciones y componentes omitidos. TypeScript y builds correctos, workflow validado con actionlint 1.7.12 e imagen Linux construida y comprobada sin red. Se conservaron los 612 archivos protegidos por el control CI. Los dos PostgreSQL temporales y los servidores del arnés se cerraron al terminar. Estos resultados son locales, no una ejecución ya realizada en GitHub Actions.
+
+| Ambiente | Datos y finalidad |
+|---|---|
+| Desarrollo | Instalación local de Erika o Ross. No se reutiliza para preparar las cuentas de CI |
+| CI | PostgreSQL desechable `repuestopro_ci`, loopback, cuentas ficticias y servicios temporales |
+| Staging | Paquete de frontend e imagen Docker entregado después de CI aprobado en `main` o ejecución manual |
+| Producción | Entorno operativo separado. Este workflow no despliega ni ejecuta migraciones allí |
+
+La entrega continua prepara `staging-package`, con frontend, imagen Docker, commit y checksums. Su imagen se prueba sin red y sin arrancar migraciones. El paquete no constituye un despliegue. El frontend usa `/api`, por lo que staging debe enrutar esa ruta a su backend. El arranque normal del backend conserva la política de migraciones descrita antes. Configurar en GitHub el environment `staging` y sus aprobaciones antes de una entrega administrada. Las ejecuciones de PR no publican ese paquete.
+
+### Ejecutar Playwright localmente
+
+Utilizar una base Docker nueva, sin datos reales, desde la raíz del repositorio. El arnés rechaza URLs remotas y bases con un nombre distinto de `repuestopro_ci`. No ejecutar estos comandos con el `.env` operativo. Los puertos 4173, 4310, 4311 y 55439 deben estar libres.
+
+```powershell
+docker run --rm -d --name repuestopro-ci-local -e POSTGRES_USER=ci -e POSTGRES_PASSWORD=ci-local-only -e POSTGRES_DB=repuestopro_ci -p 127.0.0.1:55439:5432 postgres:16.14
+$env:REPUESTOPRO_CI='1'
+$env:DATABASE_URL='postgresql://ci:ci-local-only@127.0.0.1:55439/repuestopro_ci'
+npm ci --prefix backend
+npm ci --prefix frontend
+npm --prefix backend run ci:prepare
+# Instalar antes el runtime Python según ml/demand/README.md.
+# Con un Python alternativo, definir DEMAND_PYTHON con su ruta.
+$env:VITE_API_URL='http://127.0.0.1:4310/api'
+npm --prefix frontend run build
+npm --prefix frontend exec -- playwright install chromium
+npm --prefix frontend run test:e2e:typecheck
+npm --prefix frontend run test:e2e
+docker stop repuestopro-ci-local
+```
+
+Playwright inicia y cierra las dos API de prueba y el frontend. No inicia el planificador comercial de reposición. Si falla una prueba, consultar `frontend/playwright-report/index.html` o ejecutar `npm --prefix frontend run test:e2e:report`. Detener el contenedor propio al terminar, incluso tras un fallo. En Actions, PostgreSQL y los servicios se eliminan al finalizar cada job. Las pruebas API e interfaz siguen la [configuración oficial de servidores de Playwright](https://playwright.dev/docs/test-webserver).
+
+### Activar la protección real de main
+
+El YAML por sí solo no prohíbe hacer merge. Ross debe subir los archivos mediante su flujo académico y abrir un PR. Después de la primera ejecución, una persona con administración debe entrar en **Settings → Branches → Add branch protection rule**, seleccionar `main`, exigir PR con una aprobación, descartar aprobaciones antiguas, exigir el check **CI obligatoria**, exigir rama actualizada y resolución de conversaciones, aplicar también a administradores e impedir force push y borrado. La [configuración de referencia](.github/branch-protection-main.json) registra esos criterios. Si ya existe una política más fuerte, conservar sus restricciones adicionales.
+
+Verificar con un PR que el merge quede bloqueado mientras CI falla o está pendiente. No se afirma que la protección remota o una ejecución en Actions estén activadas por crear estos archivos locales. GitHub administra esa política fuera del repositorio. Consultar la [documentación de checks obligatorios](https://docs.github.com/en/pull-requests/reference/status-checks).
+
+La compilación y las pruebas funcionales no certifican ausencia de vulnerabilidades. La instalación detectó alertas anteriores en herramientas de desarrollo, incluidas Vite y Vitest. Su corrección completa requiere revisar actualizaciones mayores por separado. No se aplicó `npm audit fix --force` ni se presentan esas alertas como resueltas al añadir Playwright.
 
 ## Licencia
 

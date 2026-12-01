@@ -5,6 +5,7 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
+import { createHash } from "node:crypto";
 import { createPredictionsRouter } from "./predictions.routes";
 import { scenarioQuery, createScenarioPreview, assertUniqueJsonKeys, SCENARIO_ARTIFACT, SCENARIO_CONTRACT } from "./scenarios.service";
 import { authorize } from "../../shared/middlewares/auth";
@@ -188,6 +189,121 @@ test("idempotencia durable, simultánea y separada por actor", async () => {
   await createScenarioPreview(query,directory)(1,p); assert.equal(calls,1);
   await assert.rejects(preview(1,{...p,productId:2}),/IDEMPOTENCY_CONFLICT/);
   await preview(2,p); assert.equal(calls,2);
+});
+
+async function recoveryFixture() {
+  const directory = await mkdtempInTmp("scenario-recovery-");
+  const payload = {clientRequestId:"recover",baseSnapshotId:"snapshot",productId:1,locationId:5,targetMonth:"2026-11"};
+  const key = createHash("sha256").update("1:" + payload.clientRequestId).digest("hex");
+  const file = path.join(directory, key + ".json");
+  const binding = path.join(directory, key + ".request.json");
+  let calls = 0;
+  const query: any = async (_action: string, p: any, revision: any) => {
+    const run = ++calls;
+    await new Promise(resolve => setTimeout(resolve, 5));
+    revision?.("sha256:" + "b".repeat(64));
+    return {contractVersion:SCENARIO_CONTRACT,datasetVersion:"4.0.0",artifactSha256:SCENARIO_ARTIFACT,
+      modelVersion:"calendar-model-20261116-01",policyVersion:"SCENARIO_NONNEGATIVE_1",
+      origin:"SYNTHETIC_SCENARIO_NOT_REAL_SALES",mode:"HYPOTHETICAL_SCENARIO",timeZone:"America/La_Paz",horizonMonths:1,
+      baseSnapshotId:p.baseSnapshotId,productId:p.productId,locationId:p.locationId,targetMonth:p.targetMonth,
+      baseline:{status:"OK",salesUnits:2,reason:null},scenario:{status:"OK",salesUnits:2,reason:null},
+      deltaSalesUnits:0,replenishment:{},impacts:[],scenarioInputSha256:"a".repeat(64),generatedAt:`run-${run}`};
+  };
+  return {directory,payload,file,binding,query,calls:()=>calls};
+}
+
+test("caché truncado se recupera sin borrar evidencia y permanece durable tras reinicio", async () => {
+  const f = await recoveryFixture();
+  await createScenarioPreview(f.query,f.directory)(1,f.payload);
+  const damaged = '{"input":';
+  await fs.writeFile(f.file,damaged);
+  const metadata: any[] = [];
+  const preview = createScenarioPreview(f.query,f.directory);
+  const replies = await Promise.all([preview(1,f.payload,m=>metadata.push(m)),preview(1,f.payload,m=>metadata.push(m))]);
+  assert.equal(f.calls(),2); assert.deepEqual(replies[0],replies[1]);
+  assert.equal(await fs.readFile(f.file,"utf8"),damaged);
+  assert.deepEqual(metadata.map(m=>m.delivery).sort(),["computed","replayed"]);
+  assert.ok(metadata.every(m=>m.runtimeRevision === "sha256:" + "b".repeat(64)));
+  const replay = await createScenarioPreview(async()=>{assert.fail("No debe recalcular");},f.directory)(1,f.payload);
+  assert.deepEqual(replay,replies[0]);
+  const names=await fs.readdir(f.directory);
+  assert.equal(names.filter(n=>n.includes("-recovered-")).length,1);
+  assert.equal(names.filter(n=>n.endsWith(".tmp")).length,0);
+});
+
+test("caché antiguo con identidad conservada recupera una respuesta inválida", async () => {
+  const f=await recoveryFixture();
+  await createScenarioPreview(f.query,f.directory)(1,f.payload);
+  await fs.unlink(f.binding);
+  const saved=JSON.parse(await fs.readFile(f.file,"utf8")); saved.response.scenario.salesUnits=-1;
+  const damaged=JSON.stringify(saved); await fs.writeFile(f.file,damaged);
+  const response=await createScenarioPreview(f.query,f.directory)(1,f.payload);
+  assert.equal(response.scenario.salesUnits,2); assert.equal(f.calls(),2);
+  assert.equal(await fs.readFile(f.file,"utf8"),damaged);
+});
+
+test("caché truncado no permite reutilizar la petición con otras entradas", async () => {
+  const f=await recoveryFixture();
+  await createScenarioPreview(f.query,f.directory)(1,f.payload);
+  await fs.writeFile(f.file,"broken");
+  await assert.rejects(createScenarioPreview(f.query,f.directory)(1,{...f.payload,productId:2}),/IDEMPOTENCY_CONFLICT/);
+  assert.equal(f.calls(),1); assert.equal(await fs.readFile(f.file,"utf8"),"broken");
+});
+
+test("caché antiguo sin identidad o con vinculación dañada falla cerrado sin recalcular", async () => {
+  for (const missing of [true,false]) {
+    const f=await recoveryFixture(); await createScenarioPreview(f.query,f.directory)(1,f.payload);
+    await fs.writeFile(f.file,"broken");
+    if(missing) await fs.unlink(f.binding); else await fs.writeFile(f.binding,"broken");
+    await assert.rejects(createScenarioPreview(f.query,f.directory)(1,f.payload),/MODEL_UNAVAILABLE/);
+    assert.equal(f.calls(),1); assert.equal(await fs.readFile(f.file,"utf8"),"broken");
+  }
+});
+
+test("dos instancias recuperan con publicación exclusiva y mantienen la misma respuesta", async () => {
+  const f=await recoveryFixture(); await createScenarioPreview(f.query,f.directory)(1,f.payload);
+  await fs.writeFile(f.file,"broken");
+  const a=createScenarioPreview(f.query,f.directory), b=createScenarioPreview(f.query,f.directory);
+  const [first,second]=await Promise.all([a(1,f.payload),b(1,f.payload)]);
+  assert.deepEqual(first,second);
+  assert.deepEqual(await createScenarioPreview(f.query,f.directory)(1,f.payload),first);
+  assert.equal(await fs.readFile(f.file,"utf8"),"broken");
+});
+
+test("vinculación exclusiva impide dos entradas diferentes con la misma clave", async () => {
+  const f=await recoveryFixture();
+  const replies=await Promise.allSettled([
+    createScenarioPreview(f.query,f.directory)(1,f.payload),
+    createScenarioPreview(f.query,f.directory)(1,{...f.payload,productId:2}),
+  ]);
+  assert.equal(replies.filter(r=>r.status==="fulfilled").length,1);
+  const rejected=replies.find(r=>r.status==="rejected") as PromiseRejectedResult;
+  assert.match(rejected.reason.message,/IDEMPOTENCY_CONFLICT/); assert.equal(f.calls(),1);
+});
+
+test("recuperaciones sucesivas quedan acotadas sin borrar generaciones", async () => {
+  const f=await recoveryFixture(); const preview=createScenarioPreview(f.query,f.directory);
+  await preview(1,f.payload);
+  let current=f.file;
+  for(let i=0;i<7;i++) {
+    await fs.writeFile(current,"broken-"+i);
+    const before=new Set(await fs.readdir(f.directory));
+    await preview(1,f.payload);
+    const added=(await fs.readdir(f.directory)).filter(n=>!before.has(n));
+    assert.equal(added.length,1); current=path.join(f.directory,added[0]);
+  }
+  await fs.writeFile(current,"broken-final");
+  await assert.rejects(preview(1,f.payload),/MODEL_UNAVAILABLE/);
+  assert.equal(f.calls(),8); assert.equal((await fs.readdir(f.directory)).length,9);
+});
+
+test("un error del runtime durante recuperación no publica una respuesta falsa", async () => {
+  const f=await recoveryFixture(); await createScenarioPreview(f.query,f.directory)(1,f.payload);
+  await fs.writeFile(f.file,"broken");
+  await assert.rejects(createScenarioPreview(async()=>{throw new Error("INCOMPATIBLE_ARTIFACT");},f.directory)(1,f.payload),/INCOMPATIBLE_ARTIFACT/);
+  assert.equal((await fs.readdir(f.directory)).filter(n=>n.includes("-recovered-")).length,0);
+  assert.equal(await fs.readFile(f.file,"utf8"),"broken");
+  assert.equal((await createScenarioPreview(f.query,f.directory)(1,f.payload)).scenario.salesUnits,2);
 });
 
 test("códigos de escenario: envelope contractual y 503 restringido a la allowlist", async () => {

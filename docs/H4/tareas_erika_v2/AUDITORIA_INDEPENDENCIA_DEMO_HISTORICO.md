@@ -17,7 +17,7 @@ El build es `calendar-20261116-01`. El generador llama al motor sintético de es
 | Etiquetas | `base_mensual.csv` guarda ventas realizadas sintéticas de cada escenario. Las 7.056 de DEMO están cerradas y disponibles al inicio del mes siguiente. El resultado de noviembre de 2026 no existe. |
 | Publicación | El `recorded_at` de las 7.056 filas es posterior al corte simulado. Se trata de un replay retrospectivo con fechas de disponibilidad simuladas, sin evidencia de emisiones prospectivas. |
 
-[Generador de calendario](../../ml/demand/v2/calendar2026.py) · [Motor y claves](../../ml/demand/v2/generate_scenarios_v1.py) · [Receta del build](../../ml/demand/data/repuestopro_v2/4.0.0/calendar-20261116-01/recipe.json)
+[Generador de calendario](../../../ml/demand/v2/calendar2026.py) · [Motor y claves](../../../ml/demand/v2/generate_scenarios_v1.py) · [Receta del build](../../../ml/demand/data/repuestopro_v2/4.0.0/calendar-20261116-01/recipe.json)
 
 ## 2. Cruces e independencia
 
@@ -45,7 +45,7 @@ Las coincidencias parciales incluyen ventas cero y estados discretos generados b
 | Exposición previa | Los 1.680 observados BASE de enero a octubre de 2026 se publicaron en el historial mostrado por los snapshots de noviembre. Octubre se reproduce usando los datos ya publicados de ese mundo. El ejemplo DEMO y las pruebas de funcionamiento previas no acreditan una reserva ciega. |
 | Validez externa | Los mismos perfiles, calendario, catálogo, fórmulas y supuestos limitan la generalización a productos, tiendas y fuentes nuevas. La semilla raíz común con claves distintas no cambia esa limitación. |
 
-[Validación de particiones previa](AUDITORIA_DATASET_Y_PRUEBAS_MODELO.md) · [4.1.0](../../ml/demand/experiments/model_4_1_0/training/run_experiment.py) · [4.1.1](../../ml/demand/experiments/model_4_1_1/training/run_temporal.py) · [Criterios M41-03](H4_M41_03_FICHA_COHORTES.md)
+[Validación de particiones previa](AUDITORIA_DATASET_Y_PRUEBAS_MODELO.md) · [4.1.0](../../../ml/demand/experiments/model_4_1_0/training/run_experiment.py) · [4.1.1](../../../ml/demand/experiments/model_4_1_1/training/run_temporal.py) · [Criterios M41-03](H4_M41_03_FICHA_COHORTES.md)
 
 ## 3. Disponibilidad temporal y recomposición de entradas
 

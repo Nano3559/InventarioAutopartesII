@@ -1,4 +1,12 @@
+# Actualización del 1 de diciembre de 2026
+
+La variante C ahora tiene un artefacto final separado en `../candidates/c-train-20261201-01/candidate.joblib` y un manifiesto en `../evaluation/c-train-20261201-01.json`. Es un ajuste nuevo de la configuración C predeclarada sobre las 5.040 filas TRAIN. No reconstruye los pesos perdidos de los folds ni reemplaza sus resultados históricos. No se evaluó VALIDATION o TEST ni se promovió C. El cargador verifica los hashes y parámetros de los tres modelos antes de comparar. Las indicaciones históricas de C indisponible que siguen abajo quedan sustituidas por esta actualización.
+
 # Comparador local de RepuestoPro
+
+Revisión de compatibilidad del 18 de noviembre de 2026: se admite CPython estable 3.11.x, incluida la instalación 3.11.9 del proyecto. scikit-learn, NumPy, pandas y joblib deben coincidir exactamente con el registro experimental. Se mantienen las huellas de los artefactos, el orden de características y la validación del preprocesamiento. No se cambia el entorno registrado del entrenamiento histórico.
+
+La regresión compara las emisiones de ambos modelos sobre 504 entradas DEMO ya guardadas, sin abrir resultados observados ni TEST. Esa comprobación verifica equivalencia numérica en el entorno compatible. No constituye una nueva evaluación predictiva ni activa el candidato D. La variante C continúa sin artefacto persistido.
 
 Desde la raíz del repositorio, en PowerShell:
 

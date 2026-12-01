@@ -8,7 +8,7 @@ RepuestoPro · Rama `erika` · 17 de noviembre de 2026, America/La_Paz.
 
 Se auditó únicamente el build `ml/demand/data/repuestopro_v2/4.0.0/calendar-20261116-01/`. Su manifiesto identifica el origen `ACADEMIC_SYNTHETIC_NOT_REAL_SALES`, la semilla 42, el generador de calendario, el catálogo congelado y las dependencias de procedencia. El release oficial referencia el SHA256 del manifiesto del dataset y la huella coincide. Coincidieron los **22/22** archivos enumerados en `checksums.sha256`.
 
-[Manifiesto](../../ml/demand/data/repuestopro_v2/4.0.0/calendar-20261116-01/manifest.json) · [Checksums](../../ml/demand/data/repuestopro_v2/4.0.0/calendar-20261116-01/checksums.sha256) · [Generador y particiones](../../ml/demand/v2/calendar2026.py)
+[Manifiesto](../../../ml/demand/data/repuestopro_v2/4.0.0/calendar-20261116-01/manifest.json) · [Checksums](../../../ml/demand/data/repuestopro_v2/4.0.0/calendar-20261116-01/checksums.sha256) · [Generador y particiones](../../../ml/demand/v2/calendar2026.py)
 
 ## B. Estructura y volumen
 
@@ -59,7 +59,7 @@ Cada realización contiene 336 filas por mes objetivo y conserva su calendario y
 
 La continuidad del libro es diaria dentro del escenario. Los estados de inventario de distintos meses son supuestos sintéticos independientes y no evidencian una cadena comercial continua de balances.
 
-[Split](../../ml/demand/data/repuestopro_v2/4.0.0/calendar-20261116-01/split_manifest.json) · [Validador estructural](../../ml/demand/v2/validate_scenarios_v1.py)
+[Split](../../../ml/demand/data/repuestopro_v2/4.0.0/calendar-20261116-01/split_manifest.json) · [Validador estructural](../../../ml/demand/v2/validate_scenarios_v1.py)
 
 ## E. Compatibilidad con Random Forest 4.0.0
 
@@ -73,7 +73,7 @@ El candidato D se cargó tras verificar su huella y el registro experimental. Re
 
 SHA256 del candidato: `affafcffd98b4f67cd73416f803b4e062a487850a0465115174007692f52703c`.
 
-[Release](../../ml/demand/reports/v2/4.0.0/calendar-model-20261116-01/release.json) · [Registro de D](../../ml/demand/experiments/model_4_1_1/evaluation/temporal-01.json) · [Comparador](../../ml/demand/experiments/model_4_1_1/comparator/README.md)
+[Release](../../../ml/demand/reports/v2/4.0.0/calendar-model-20261116-01/release.json) · [Registro de D](../../../ml/demand/experiments/model_4_1_1/evaluation/temporal-01.json) · [Comparador](../../../ml/demand/experiments/model_4_1_1/comparator/README.md)
 
 ## G. Pruebas de funcionamiento
 
@@ -117,7 +117,7 @@ AppTest utiliza loopback interno. El entorno de prueba fue Python 3.11.0, scikit
 
 **Conclusión:** no se identificó una cohorte local **nueva, etiquetada, autorizada y verificablemente independiente** para medir el error predictivo de ambos modelos. La coincidencia de esquema y la separación de una realización por sí solas no satisfacen los controles de M41-03. No se ejecutó evaluación independiente.
 
-[Ficha de elegibilidad M41-03](H4_M41_03_FICHA_COHORTES.md) · [Evaluación 4.1.0](../../ml/demand/experiments/model_4_1_0/reports/COMPARACION_EXPERIMENTAL.md) · [Folds TRAIN de 4.1.1](../../ml/demand/experiments/model_4_1_1/reports/COMPARACION_TEMPORAL.md)
+[Ficha de elegibilidad M41-03](H4_M41_03_FICHA_COHORTES.md) · [Evaluación 4.1.0](../../../ml/demand/experiments/model_4_1_0/reports/COMPARACION_EXPERIMENTAL.md) · [Folds TRAIN de 4.1.1](../../../ml/demand/experiments/model_4_1_1/reports/COMPARACION_TEMPORAL.md)
 
 ## J. Limitaciones
 
