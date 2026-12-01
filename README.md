@@ -234,7 +234,7 @@ Ejemplo de estructura:
 
 ```env
 DATABASE_URL=postgresql://usuario:password@localhost:5432/inventario_db
-JWT_SECRET=cambiar-por-un-secreto-seguro
+JWT_SECRET=
 PORT=3000
 FRONTEND_URL=http://localhost:5173
 MOBILE_URL=http://localhost:19006
@@ -611,7 +611,7 @@ Primera ejecución remota del PR 56: frontend, Python, Playwright y Docker aprob
 | Staging | Paquete de frontend e imagen Docker entregado después de CI aprobado en `main` o ejecución manual |
 | Producción | Entorno operativo separado. Este workflow no despliega ni ejecuta migraciones allí |
 
-La entrega continua prepara `staging-package`, con frontend, imagen Docker, commit y checksums. Su imagen se prueba sin red y sin arrancar migraciones. El paquete no constituye un despliegue. El frontend usa `/api`, por lo que staging debe enrutar esa ruta a su backend. El arranque normal del backend conserva la política de migraciones descrita antes. Configurar en GitHub el environment `staging` y sus aprobaciones antes de una entrega administrada. Las ejecuciones de PR no publican ese paquete.
+La entrega continua prepara `staging-package` solo en repositorios privados mientras se aclara la publicación de modelos y derivados, con frontend, imagen Docker, commit y checksums. Su imagen se prueba sin red y sin arrancar migraciones. El paquete no constituye un despliegue. El frontend usa `/api`, por lo que staging debe enrutar esa ruta a su backend. El arranque normal del backend conserva la política de migraciones descrita antes. Configurar en GitHub el environment `staging` y sus aprobaciones antes de una entrega administrada. Las ejecuciones de PR no publican ese paquete.
 
 ### Ejecutar Playwright localmente
 
@@ -647,3 +647,25 @@ La compilación y las pruebas funcionales no certifican ausencia de vulnerabilid
 ## Licencia
 
 Proyecto académico universitario — 9.° semestre.
+
+### Revisión de publicación de la copia personal (1 de diciembre de 2026)
+
+La copia personal debe permanecer privada hasta cerrar la revisión de derechos y privacidad. Que CI apruebe no autoriza publicar datos ni acredita ausencia de secretos. No se asigna una licencia nueva al código del equipo ni a fuentes de terceros en esta revisión.
+
+El seed local ya no incluye contraseñas predeterminadas. Antes de `npm run prisma:seed`, definir en el `.env` local `DEMO_ADMIN_PASSWORD`, `DEMO_STORE_PASSWORD`, `DEMO_INVENTORY_PASSWORD` y `DEMO_SELLER_PASSWORD`, de al menos 16 caracteres y hasta 72 bytes UTF-8 sin espacios exteriores (límite de bcrypt). Todas se validan antes de escribir datos. El seed sigue requiriendo `ALLOW_DEMO_DATA=1`, PostgreSQL en localhost y una base dedicada terminada en `_demo`. Nunca usar claves operativas. `JWT_SECRET` también debe configurarse de forma independiente. No ejecutar seed para actualizar cuentas existentes de producción.
+
+Las cuentas nuevas de demo utilizan `admin@demo.example.invalid`, `tienda1@demo.example.invalid`, `tienda2@demo.example.invalid`, `tienda3@demo.example.invalid`, `inventario@demo.example.invalid` y `vendedor@demo.example.invalid`. Los contactos de proveedores, clientes e importadoras son ficticios, sin teléfonos ni NIT y con correos reservados `.invalid` cuando corresponde. No se modificó ninguna base ni se eliminaron registros existentes. Las claves anteriores permanecen en el historial y no deben reutilizarse.
+
+Ross declaró el 1 de diciembre de 2026 que las antiguas claves demo y la antigua clave JWT solo se usaron en demostraciones locales, que los contactos históricos son ficticios y que Erika y Ross aceptan conservar visibles sus correos de autor. Es una declaración del equipo, sin validación contra servicios operativos. Pendientes de autorización: aceptar o retirar, en una entrega pública permitida, los identificadores de cuenta e infraestructura visibles en capturas históricas, y acreditar el alcance de publicación de derivados de M5/Favorita. El permiso académico registrado no equivale a autorización automática para redistribuir. Las fuentes RAW/curated externas permanecen excluidas de Git. La licencia y los avisos del modelo de visión también requieren revisión del equipo antes de publicar.
+
+La revisión cubrió 169 commits hasta `d85cb7d9`, 2.191 versiones de archivos, los miembros del ZIP de evidencia y las entradas del archivo del modelo de visión como bytes, sin deserializar modelos. Se completó OCR local sin red sobre las 58 versiones de imágenes y revisión manual de coincidencias seleccionadas. No se detectaron tokens o contraseñas legibles; las tres capturas de Neon conservan identificadores de cuenta, proyecto y conexión, con contraseña enmascarada. El OCR no certifica ausencia absoluta de datos. Se revisaron los siete logs y siete artefactos de la ejecución personal `46738618970`, incluidos el ZIP interno del reporte Playwright, la imagen Docker y el paquete staging. Se verificaron los SHA-256 de descarga, los checksums internos de staging y que su imagen coincide con el artefacto Docker. No aparecieron `.env`, sesiones `.auth`, originales externos ni patrones de credenciales operativas en el alcance inspeccionado. Se excluyó del escaneo de contenido el sistema operativo y dependencias de terceros de la imagen; sí se revisaron los nombres y contenidos seleccionados de la aplicación propia y la configuración de la imagen. Las contraseñas del seed de aquel commit son las demo históricas declaradas por Ross, no se modificaron artefactos remotos. Eliminar datos del árbol actual no los elimina del historial. Esta revisión no autoriza reescribirlo ni cambiar la visibilidad del repositorio.
+
+
+Las reglas primarias de Favorita (secciones 7 y 8) permiten uso académico bajo condiciones, restringen distribuir sus datos y limitan compartir código basado en ellos a la plataforma de la competición: https://www.kaggle.com/competitions/favorita-grocery-sales-forecasting/rules. La revisión no establece que toda estadística agregada o simulación sea jurídicamente el dato original; tampoco acredita permiso general de publicación externa. M5 conserva su revisión académica condicionada, sin atribuir la licencia de un código ganador a los datos. La consulta actual no aportó una autorización adicional para liberar el historial completo.
+
+Para visión se conservaron los avisos upstream en `ia-service/models/THIRD_PARTY_NOTICES.txt` y `AGPL-3.0-UPSTREAM.txt`. Ultralytics incluye modelos entrenados en su guía AGPL/Enterprise: https://www.ultralytics.com/license. Añadir avisos no prueba cumplimiento completo ni concede derechos de otras fuentes. Carparts-Seg cita a Gianmarco Russo, proyecto car-seg de Roboflow con CC BY 4.0, y requiere conservar atribución e indicar las transformaciones documentadas. No se cambió la licencia del código del equipo ni se alteró el modelo.
+
+Como prevención de distribución automática, el workflow conserva todas las pruebas CI y la construcción Docker en repositorios públicos, pero exporta la imagen y genera el paquete staging únicamente si el repositorio es privado. Este control no oculta los archivos ya versionados, no cambia la visibilidad y no sanea el historial. Tampoco elimina artefactos anteriores. La protección de rama sigue dependiendo de permisos administrativos y del plan de GitHub.
+
+
+La revisión activa y sus límites constan en [ci/publication-review.json](ci/publication-review.json). La metadata oficial de Kaggle confirma Apache 2.0 para `gpiosenka/car-parts-40-classes` versión 3 y MIT para `khaledchawa/car-engine-bay-pictures` versión 2, coincidentes con las versiones declaradas en el manifest local; esto no certifica identidad binaria de las descargas históricas. Los avisos de visión conservan autores, URLs y transformaciones. Estos hallazgos cierran la duda sobre esas dos licencias de dataset, pero no equivalen al cumplimiento completo de AGPL ni habilitan liberar derivados de otras fuentes.

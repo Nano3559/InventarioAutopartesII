@@ -1,0 +1,59 @@
+RepuestoPro vision model: upstream notices and publication review
+Review date: 2026-12-01
+
+Artifact: repuestopro_yolo11n_v3_webcam_robust.pt
+Framework: Ultralytics YOLO11 (ultralytics dependency in ../requirements.txt).
+Upstream project: https://github.com/ultralytics/ultralytics
+Upstream licensing: https://www.ultralytics.com/license
+Upstream license text: AGPL-3.0-UPSTREAM.txt, copied from
+https://raw.githubusercontent.com/ultralytics/ultralytics/main/LICENSE
+
+Ultralytics identifies AGPL-3.0 and Enterprise licensing options and includes
+custom-trained models in its licensing guidance. No Enterprise license has
+been evidenced in this repository. This notice preserves upstream information;
+it does not grant rights owned by the project authors or dataset providers.
+Adding this notice is not certification that all AGPL obligations are met.
+The team must review corresponding-source availability, notices and the scope
+of the combined application before public distribution. A software license
+does not automatically license photographs or data used for training.
+
+Local dataset documentation:
+../../docs/H3/modelo-ia/CONSTRUCCION_DATASET_PROCESSED.md
+../../docs/H3/modelo-ia/AUDITORIA_HEADLIGHT_CARPARTS_SEG.md
+../../docs/H3/modelo-ia/AUDITORIA_FUENTES_DATASET_IA.md
+Local manifests:
+../datasets/dataset_manifest.csv
+../datasets/review/review_manifest.csv
+../datasets/annotation_batch/annotation_batch_manifest.csv
+
+Historical audits include provisional license findings. A later manifest
+assertion is not by itself primary evidence of a dataset license. Confirm the
+exact source/version, attribution, changes and redistribution conditions.
+No model, training data or frozen evaluation was changed in this review.
+
+Primary metadata checks completed on 2026-12-01 (no dataset download):
+
+1. Gerry (gpiosenka), "50 Types of Car Parts -Image Classification", version 3.
+   https://www.kaggle.com/datasets/gpiosenka/car-parts-40-classes
+   https://www.kaggle.com/api/v1/datasets/view/gpiosenka/car-parts-40-classes
+   Kaggle licenseName: Apache 2.0. Local manifest source_version: v3.
+   License reference: https://www.apache.org/licenses/LICENSE-2.0
+
+2. kcmnd (khaledchawa), "Car Engine Bay Images with YOLO Annotations", version 2.
+   https://www.kaggle.com/datasets/khaledchawa/car-engine-bay-pictures
+   https://www.kaggle.com/api/v1/datasets/view/khaledchawa/car-engine-bay-pictures
+   Kaggle licenseName: MIT. Local manifest source_version: v2.
+   Retain the source's copyright and permission notice when distributing
+   covered source material. Metadata does not replace that notice.
+
+3. Gianmarco Russo, "car-seg" (2023), source cited by Ultralytics Carparts-Seg.
+   https://universe.roboflow.com/gianmarco-russo-vt9xr/car-seg-un1pm
+   https://docs.ultralytics.com/datasets/segment/carparts-seg
+   Source project license: CC BY 4.0.
+   https://creativecommons.org/licenses/by/4.0/
+   Local documented changes include selection of headlight classes, polygon
+   to bounding-box conversion, class remapping and train-only augmentations.
+
+These are dataset-source findings, not proof of byte identity with the
+historical downloads and not relicensing of YOLO weights or application code.
+V3 fine-tunes V2 and inherits its source chain; see the existing V2/V3 reports.

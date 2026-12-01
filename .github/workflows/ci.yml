@@ -212,12 +212,13 @@ jobs:
       - name: Verificar imagen sin red ni base de datos
         run: cat backend/scripts/h4-container-smoke.cjs | docker run --rm -i --network none --read-only --tmpfs /app/ml/demand/tmp:uid=10001,gid=10001,mode=0700 --entrypoint node repuestopro-h4:staging -
       - name: Conservar la imagen verificada para CD
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        # Model/data redistribution is not cleared. CI still builds and tests on public repos.
+        if: github.event.repository.private == true && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
         run: |
           mkdir -p .ci-output
           docker save repuestopro-h4:staging | gzip > .ci-output/backend-image.tar.gz
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event.repository.private == true && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
         with: {name: backend-image, path: .ci-output/backend-image.tar.gz, retention-days: 2, include-hidden-files: true}
 
   required:
@@ -240,7 +241,8 @@ jobs:
     name: CD - paquete para staging
     runs-on: ubuntu-24.04
     needs: [required]
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    # Private academic delivery only, until dataset/model publication rights are cleared.
+    if: github.event.repository.private == true && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
     timeout-minutes: 25
     environment: staging
     steps:
